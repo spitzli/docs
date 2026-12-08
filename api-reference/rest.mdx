@@ -1,0 +1,43 @@
+---
+title: "Make a REST request"
+description: "List applications and follow a provisioning operation with the local Core REST API."
+---
+
+Use a disposable sandbox to try the [Core API preview](/api-reference). The sandbox prints the path to a private shell file with a test origin, CA certificate, bearer and project ID.
+
+<Steps>
+  <Step title="Start the isolated sandbox">
+    Follow the [Core development prerequisites](https://github.com/spitzli/cloud/tree/feat/refactor#quick-start) and run `just demo` in the Cloud checkout.
+  </Step>
+  <Step title="Load the test credentials">
+    Source the exact path printed by the sandbox in your client shell. Keep the environment file local.
+  </Step>
+  <Step title="List the apps in your project">
+    ```bash
+    curl --cacert "$TEST_CA" \
+      -H "Authorization: Bearer $TEST_TOKEN" \
+      "$TEST_ORIGIN/v1/projects/$TEST_PROJECT/apps"
+    ```
+  </Step>
+  <Step title="Queue a change">
+    ```bash
+    curl --cacert "$TEST_CA" -D - -X POST \
+      -H "Authorization: Bearer $TEST_TOKEN" \
+      -H "Idempotency-Key: demo-job-001" \
+      -H "Content-Type: application/json" \
+      --data '{"name":"hello-cloud","image":"registry.example/hello@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}' \
+      "$TEST_ORIGIN/v1/projects/$TEST_PROJECT/apps"
+    ```
+
+    The fixture accepts the synthetic image in this example. For a real provider, use an immutable image digest it can access.
+  </Step>
+  <Step title="Follow the operation">
+    The create request returns `202 Accepted` and a relative `Location` for the operation. Send a GET to that path at the same origin with the same bearer. The operation reports the outcome of the requested change.
+  </Step>
+</Steps>
+
+## Retry safely
+
+Reuse the same idempotency key and request body when the response to a mutation was lost. For updates and deletes, use the current application generation in the quoted `If-Match` header. On a stale precondition, read the current state before retrying.
+
+[Open the REST reference](/api-reference/scalar) to inspect request and response schemas.

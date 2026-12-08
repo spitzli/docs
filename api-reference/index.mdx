@@ -1,0 +1,21 @@
+---
+title: "Core API preview"
+description: "Use the public app, build and operation contracts in an isolated Spitzli Cloud sandbox."
+---
+
+The Core API preview manages applications, builds and durable operations. The contracts describe the development branch and can be exercised locally. Existing hosted integrations keep using the endpoints in [Authentication](/developers/authentication) and the [Mail API guide](/developers/mail-api).
+
+<Columns cols={2}>
+  <Card title="Make a REST request" icon="terminal" href="/api-reference/rest">Start a sandbox, list apps and follow a provisioning operation.</Card>
+  <Card title="Browse the REST contract" icon="list" href="/api-reference/scalar">Use Scalar to inspect routes, schemas and examples.</Card>
+  <Card title="Choose a transport" icon="arrows-left-right" href="/api-reference/transports">Use REST, native gRPC, WebSocket or MCP with the same project permissions.</Card>
+</Columns>
+
+## Contract downloads
+
+- [REST OpenAPI](https://raw.githubusercontent.com/spitzli/cloud-docs/main/openapi/core.json)
+- [WebSocket AsyncAPI](https://raw.githubusercontent.com/spitzli/cloud-docs/main/api-reference/asyncapi.json)
+- [MCP tool catalog](https://raw.githubusercontent.com/spitzli/cloud-docs/main/api-reference/mcp.json)
+- [TypeScript SDK source](https://github.com/spitzli/cloud/tree/feat/refactor/packages/client)
+
+Application, build, project and operation IDs are decimal strings. Pass them through unchanged. Core checks authorization against the project in each call.

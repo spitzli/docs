@@ -1,0 +1,23 @@
+---
+title: "API transports"
+description: "Choose REST, native gRPC, WebSocket or MCP for the Core API preview."
+---
+
+The [Core API preview](/api-reference) shares application and operation rules across transports.
+
+| Transport | Use it for | Contract |
+| --- | --- | --- |
+| REST | Request and response calls from scripts and HTTP clients | [OpenAPI](https://raw.githubusercontent.com/spitzli/cloud-docs/main/openapi/core.json) |
+| Native gRPC | Typed RPCs and server-streamed operation events | [Protobuf](https://github.com/spitzli/cloud/blob/feat/refactor/contracts/spitzli/cloud/v1/cloud.proto) |
+| WebSocket | Browser streaming and resuming an operation's events | [AsyncAPI](https://raw.githubusercontent.com/spitzli/cloud-docs/main/api-reference/asyncapi.json) |
+| MCP | Tool access from an OAuth-capable MCP client | [Tool catalog](https://raw.githubusercontent.com/spitzli/cloud-docs/main/api-reference/mcp.json) |
+
+## Follow changes over a stream
+
+Use `Operations.WatchEvents` for native gRPC or `operations.v1.watch` with the `spitzli.cloud.v1` WebSocket subprotocol. Browser clients request a one-use ticket from `POST /v1/socket-ticket` before connecting to `/v1/socket`. Persist the last processed cursor so you can resume after disconnecting.
+
+## Connect an MCP client
+
+The preview uses `/mcp` and advertises its protected resource at `/.well-known/oauth-protected-resource/mcp`. Use the advertised issuer and resource. Core requires the appropriate token scope and a current project grant for each action. Existing hosted MCP integrations use the [hosted guide](/developers/mcp).
+
+See the [local REST walkthrough](/api-reference/rest) to start the sandbox.
