@@ -4,7 +4,7 @@ sidebarTitle: "Contribute to the docs"
 description: "Edit the public guides, import generated API contracts and validate the Mintlify site."
 ---
 
-Edit the relevant page in [spitzli/cloud-docs](https://github.com/spitzli/cloud-docs). The repository root contains the Mintlify site, navigation and branding.
+Edit the relevant page in [spitzli/docs](https://github.com/spitzli/docs). The repository root contains the Mintlify site, navigation and branding.
 
 <Steps>
   <Step title="Check the source">
@@ -14,7 +14,7 @@ Edit the relevant page in [spitzli/cloud-docs](https://github.com/spitzli/cloud-
     Keep existing public URLs where possible. Add a title and description to each new MDX page and link it from `docs.json`. Use example IDs and synthetic values in snippets.
   </Step>
   <Step title="Refresh affected specifications">
-    Generate the contract in the [Cloud code repository](https://github.com/spitzli/cloud), then run the [reference importer](https://github.com/spitzli/cloud-docs#update-the-api-contracts) against the reviewed commit. Preserve existing authentication and protocol addresses while a compatibility contract remains active.
+    Generate the contract in the [Cloud code repository](https://github.com/spitzli/cloud), then run the [reference importer](https://github.com/spitzli/docs#update-the-api-contracts) against the reviewed commit. Preserve existing authentication and protocol addresses while a compatibility contract remains active.
   </Step>
   <Step title="Validate before publishing">
     From the docs repository root, use Node.js 24 and run the pinned Mintlify checks.

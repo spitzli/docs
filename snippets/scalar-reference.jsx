@@ -15,7 +15,7 @@ export function ScalarReference() {
         return;
       }
       reference = window.Scalar.createApiReference(container.current, {
-        sources: [{ url: 'https://raw.githubusercontent.com/spitzli/cloud-docs/main/openapi/core.json', agent: { disabled: true } }],
+        sources: [{ url: 'https://raw.githubusercontent.com/spitzli/docs/main/openapi/core.json', agent: { disabled: true } }],
         layout: 'classic',
         showSidebar: false,
         withDefaultFonts: false,
@@ -50,6 +50,6 @@ export function ScalarReference() {
 
   return <section aria-label="Core REST operations">
     <div ref={container} />
-    {unavailable && <p>Scalar is unavailable. <a href="https://raw.githubusercontent.com/spitzli/cloud-docs/main/openapi/core.json">Download the OpenAPI document</a>.</p>}
+    {unavailable && <p>Scalar is unavailable. <a href="https://raw.githubusercontent.com/spitzli/docs/main/openapi/core.json">Download the OpenAPI document</a>.</p>}
   </section>;
 }
