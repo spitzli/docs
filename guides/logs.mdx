@@ -1,0 +1,16 @@
+---
+title: "Read workload and build logs"
+sidebarTitle: "Logs"
+description: "Use app-scoped grants to inspect Docker or Kubernetes output and the latest completed build attempt."
+---
+
+## Workload logs
+
+Docker and Kubernetes expose a bounded log tail for an app's current generation. Use a product bearer with the explicit `apps.logs.read` grant for that app.
+
+- Use `GET /v1/projects/{project}/apps/{app}/logs?tailLines=50` for history. You can request up to 100 lines. The response includes the generation, a request ID and a truncation flag.
+- Use `apps.logs.v1.follow` on the authenticated WebSocket with `project`, `app` and `tailLines`. End it with `apps.logs.v1.cancel`. Core rechecks access during the subscription. A reconnect can overlap or miss records, so request a fresh tail as needed.
+
+## Build logs
+
+Use the separate `builds.logs.read` grant and call `GET /v1/projects/{project}/apps/{app}/builds/{build}/logs`. The response contains up to 32 KiB of stderr from the latest completed attempt, with a truncation flag and request ID.

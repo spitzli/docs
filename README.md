@@ -1,10 +1,8 @@
 # Spitzli Cloud documentation
 
-This repository is the Mintlify source for [docs.spitzli.cloud](https://docs.spitzli.cloud). The published site reads `docs.json` from the repository root.
+This repository publishes [docs.spitzli.cloud](https://docs.spitzli.cloud) from `main` through Mintlify. The Greenfield implementation on [spitzli/cloud](https://github.com/spitzli/cloud/tree/feat/refactor) is the source for capability and contract claims. This edition uses the [reviewed Core revision](https://github.com/spitzli/cloud/tree/41bfac52248a919e0703944abd0ab8bafcb72b26).
 
-The hosted product guides were imported from [Cloud main at 75f695b](https://github.com/spitzli/cloud/tree/75f695b3b93bf6e8f0073c2e0c41c32d56bee22f/docs). The Core API preview started from [Cloud refactor at 0e48c81](https://github.com/spitzli/cloud/tree/0e48c815/docs/reference). The preview contract documents an isolated sandbox. Review release evidence before advertising hosted availability.
-
-## Check the site
+## Validate locally
 
 Use Node.js 24.
 
@@ -14,17 +12,16 @@ npx --yes mint@4.3.147 broken-links --check-anchors --check-redirects
 npx --yes mint@4.3.147 dev --no-open
 ```
 
-## Update the API contracts
+## Refresh generated contracts
 
-Generate each contract in the Cloud code repository and import the checked output. Pass a reviewed commit or branch in the sibling Cloud checkout.
+Generate and check the contracts in the Cloud source checkout first. Import from its reviewed commit or branch.
 
 ```sh
-node scripts/import-reference.mjs core ../cloud-refactor feat/refactor
-node scripts/import-reference.mjs mail ../cloud main
+node scripts/import-reference.mjs ../cloud-refactor feat/refactor
 ```
 
-Core imports the portable REST, WebSocket and MCP references. Mail imports the retained Mail contract. The importer checks REST paths before writing any file. Keep internal handovers, configuration endpoints and live credentials in their owning project.
+The importer verifies the generated source manifest's SHA-256 checksums and copies the public REST, WebSocket and MCP references. Mintlify generates the public REST pages from the resulting OpenAPI file. Execution and private configuration APIs remain outside this reference.
 
-## Publishing
+## Publish
 
-The existing Mintlify site should use `spitzli/docs`, branch `main`, with the documentation directory set to the repository root. Once the source changes, verify the custom domain, a hosted guide, and a generated Core REST operation.
+Mintlify reads `docs.json` from the root of `spitzli/docs:main`. After a push, verify the live home, guides and native REST reference.

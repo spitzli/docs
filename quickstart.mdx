@@ -1,39 +1,27 @@
 ---
-title: "Set up your workspace"
-sidebarTitle: "Get started"
-description: "Sign in, secure your account and complete your first workspace task."
+title: "Run the local sandbox"
+sidebarTitle: "Local quickstart"
+description: "Start Spitzli Cloud with disposable databases and try app provisioning through the API or demo UI."
 ---
 
-You need an approved account and access to a workspace. If you have neither, [request access](https://console.spitzli.cloud/waitlist) or ask the workspace administrator for an invitation. Joining the waitlist does not immediately grant access.
+Use a Linux machine with Docker, the [pinned Rust toolchain](https://github.com/spitzli/cloud/blob/feat/refactor/rust-toolchain.toml), Bun, Node.js 22 or newer, PostgreSQL client tools, OpenSSL and Just.
 
 <Steps>
-  <Step title="Sign in with your approved email">
-    Open [Console](https://console.spitzli.cloud). If you have not set a password for the current login, select **Forgot password?** and use the single-use link sent to your confirmed email. Accept any workspace invitation as part of account setup.
+  <Step title="Check out the current Core">
+    ```sh
+    git clone --branch feat/refactor https://github.com/spitzli/cloud.git
+    cd cloud
+    bun install --frozen-lockfile
+    ```
   </Step>
-  <Step title="Complete your security setup">
-    Complete any multi-factor challenge shown after sign-in. Open **My account** to manage your password, passkeys, MFA and recovery codes. Operator access requires the platform's additional security checks; a workspace role does not grant operator access.
+  <Step title="Choose one sandbox">
+    Run `just demo-ui` for the browser demo or `just demo` for the API sandbox. Both use synthetic resources and disposable services. Stop the sandbox when you finish.
   </Step>
-  <Step title="Choose your workspace">
-    Check the workspace name before making changes. Your role and enabled services determine what you can see and manage. If the workspace is missing, ask its administrator to check your membership.
-  </Step>
-  <Step title="Choose your first task">
-    Open an assigned website to edit content, manage an existing application, or open **Connections** to link a provider. Creating a project or saving a connection does not deploy a workload automatically.
+  <Step title="Open the browser demo or load the API credentials">
+    With the browser demo, open the printed loopback address. Switch between the two sample workspaces to test what each identity can see.
+
+    With the API sandbox, source the exact private environment file printed by the command. It sets `TEST_ORIGIN`, `TEST_CA`, `TEST_PROJECT` and `TEST_TOKEN`.
   </Step>
 </Steps>
 
-## Choose a path
-
-<Columns cols={2}>
-  <Card title="Connect a database" icon="database" href="/guides/byok-neon">Link your Neon account or project with your own API key.</Card>
-  <Card title="Run an application" icon="server" href="/guides/applications">Inspect an application, request an image and follow the operation.</Card>
-  <Card title="Edit a website" icon="file-lines" href="/guides/websites">Understand drafts, previews and publishing.</Card>
-  <Card title="Set up Mail" icon="envelope" href="/guides/mail">Check availability and prepare a sender domain.</Card>
-</Columns>
-
-For a repository-based application, read [Git and deployments](/guides/git-deployments) before connecting a repository. Provider credentials and supported build strategies have separate activation requirements.
-
-## Before changing a resource
-
-Check its workspace, project, current state and displayed limits. Keep secrets in private credential inputs. If a request times out, inspect its operation before repeating it; a lost response does not mean the change failed.
-
-See [plans and limits](/guides/plans-and-billing) or [troubleshooting](/guides/troubleshooting) when an action is unavailable.
+Next, [make a REST request](/api-reference/rest) or check the [Console and demo capabilities](/guides/console).

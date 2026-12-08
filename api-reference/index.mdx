@@ -1,21 +1,26 @@
 ---
-title: "Core API preview"
-description: "Use the public app, build and operation contracts in an isolated Spitzli Cloud sandbox."
+title: "Spitzli Cloud API"
+sidebarTitle: "API overview"
+description: "Explore the Greenfield app, build, operation and account interfaces."
 ---
 
-The Core API preview manages applications, builds and durable operations. The contracts describe the development branch and can be exercised locally. Existing hosted integrations keep using the endpoints in [Authentication](/developers/authentication) and the [Mail API guide](/developers/mail-api).
+The generated contract covers app lifecycle, build requests and operation replay across the supported transports. [What's available](/guides/status) distinguishes local acceptance from deployment qualification.
 
 <Columns cols={2}>
-  <Card title="Make a REST request" icon="terminal" href="/api-reference/rest">Start a sandbox, list apps and follow a provisioning operation.</Card>
-  <Card title="Browse the REST contract" icon="list" href="/api-reference/core/list-non-deleted-apps-in-an-authorized-project-with-an-ascending-id-cursor">Inspect endpoints, request and response schemas, and examples.</Card>
+  <Card title="Make a REST request" icon="terminal" href="/api-reference/rest">List apps and follow a provisioning operation in the local sandbox.</Card>
+  <Card title="Browse REST endpoints" icon="list" href="/api-reference/core/list-non-deleted-apps-in-an-authorized-project-with-an-ascending-id-cursor">Inspect the generated app, build and operation schemas.</Card>
+  <Card title="Manage account access" icon="users" href="/api-reference/account">Use account onboarding, invitations, membership and custom roles.</Card>
   <Card title="Choose a transport" icon="arrows-left-right" href="/api-reference/transports">Use REST, native gRPC, WebSocket or MCP with the same project permissions.</Card>
 </Columns>
+
+Other REST surfaces have their own guides for [domains](/guides/domains), [logs](/guides/logs), [file areas](/guides/storage) and [workload identities](/developers/workload-identity).
 
 ## Contract downloads
 
 - [REST OpenAPI](https://raw.githubusercontent.com/spitzli/docs/main/openapi/core.json)
 - [WebSocket AsyncAPI](https://raw.githubusercontent.com/spitzli/docs/main/api-reference/asyncapi.json)
 - [MCP tool catalog](https://raw.githubusercontent.com/spitzli/docs/main/api-reference/mcp.json)
+- [Protobuf source](https://github.com/spitzli/cloud/blob/feat/refactor/contracts/spitzli/cloud/v1/cloud.proto)
 - [TypeScript SDK source](https://github.com/spitzli/cloud/tree/feat/refactor/packages/client)
 
-Application, build, project and operation IDs are decimal strings. Pass them through unchanged. Core checks authorization against the project in each call.
+Application, build, project and operation IDs are positive decimal strings. Pass them through unchanged. Core checks authorization against the project on each call.

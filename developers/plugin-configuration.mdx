@@ -1,0 +1,19 @@
+---
+title: "Extension settings and UI slots"
+sidebarTitle: "Configuration and UI"
+description: "Declare typed settings and UI metadata for the approved extension contract."
+---
+
+## Typed settings
+
+Declare a `configuration` field with the fully qualified Protobuf message name in your manifest. Core derives its JSON schema and validates Protobuf JSON before saving a value. Configuration is scoped to the approved manifest digest and provider instance. Updates use a revision check. The JSON and encoded Protobuf payloads each have a 4 KiB limit.
+
+Core passes the selected provider instance's settings in the binary gRPC metadata field `spitzli-extension-config-bin` after authorizing a request. Use settings for non-secret values. Provide provider credentials and secrets through deployment configuration.
+
+## UI contributions
+
+Use `ui` entries with `slot` and `title`. The current slots are `installation_settings` and `project_tools`. Each may be declared once. The installation settings contribution requires a configuration message.
+
+Core publishes the declarative metadata for approved contracts. The customer Console still needs the views that render these contributions. Independently deployed UI bundles and microfrontend embedding remain future work.
+
+[Project Status](/developers/project-status) includes a `statusLabel` setting and both UI slots.

@@ -1,52 +1,19 @@
 ---
-title: "MCP integration"
-sidebarTitle: "Hosted MCP"
-description: "Connect an OAuth-capable client to the hosted registry, hosting and installed plugin tools."
+title: "Connect an MCP client"
+sidebarTitle: "MCP"
+description: "Discover the Core's protected MCP resource and use project-scoped permissions."
 ---
 
-Connect to the hosted service at `https://console.spitzli.cloud/api/mcp` using stateless Streamable HTTP. Use the [preview transport guide](/api-reference/transports) when connecting to a local development Core.
+Use the installation's MCP HTTP endpoint at `/mcp`. Fetch its protected-resource metadata at `/.well-known/oauth-protected-resource/mcp` to identify the resource and issuer. The local contract pins MCP protocol version `2026-07-28`. A local terminal client can also use Core's MCP stdio entry point with the appropriate credential.
 
-<Steps>
-  <Step title="Prepare the client">Use an operator-registered OAuth client with the exact callback used by your MCP client. Complete the account security setup before authorizing.</Step>
-  <Step title="Choose permissions">Select registry or hosting access. Request read access first and add write access only when required.</Step>
-  <Step title="Connect and authorize">Configure the endpoint below, complete OAuth consent, and request the exact registered MCP resource audience.</Step>
-  <Step title="Discover tools">Use your client's tool discovery after login. Tools depend on granted scopes and current permissions; a tool's presence does not bypass resource authorization.</Step>
-</Steps>
+## Authorize a read
 
-```json
-{
-  "mcpServers": {
-    "Spitzli Cloud": {
-      "url": "https://console.spitzli.cloud/api/mcp"
-    }
-  }
-}
-```
+1. Use the MCP client registered for the installation and the appropriate resource audience.
+2. Request the scope for the action you need. Core also checks live project permission on each call.
+3. Discover the tools once authenticated. The generated [MCP catalog](https://raw.githubusercontent.com/spitzli/docs/main/api-reference/mcp.json) lists built-in tool schemas. The running installation determines which calls the credential can make.
 
-Sign-in opens your personal account at `https://accounts.spitzli.cloud`. Configure the client ID issued for your exact callback URL. Use OAuth discovery for the resource audience and authorization server; the public server URL does not replace those retained protocol identifiers. Existing registered clients continue to work.
+## Project-scoped consent pilot
 
-## Scope families
+The optional pilot lets a user approve `apps.read` for explicitly selected projects. The delegation is bound to the issued access token and lasts at most 15 minutes. A valid token with the audience alone is insufficient. Pair the credential with a live project role.
 
-| Scope | Access |
-| --- | --- |
-| `webdock:read` | Operator Registry reads and admitted installed-plugin reads |
-| `webdock:write` | Registry and admitted plugin writes in addition to read access |
-| `hosting:read` | Hosting reads within current customer permissions |
-| `hosting:write` | Authorized hosting changes in addition to read access |
-| `offline_access` | Renewal only for clients explicitly granted it |
-
-Keep registry and hosting scope families separate. Hosting access does not grant operator catalog authority.
-
-## Operations and results
-
-Registry tools include `list_records` and `get_record`. Hosting tools include `list_hosting_apps`, `get_hosting_app`, `get_hosting_logs` and `get_hosting_operation`. Write-capable hosting tools enqueue operations: inspect their result and final resource state.
-
-Deletion and retained-storage purge require current platform administrator permissions and their explicit confirmation inputs. Read the tool schema rather than guessing arguments.
-
-<Note>This is the Spitzli Cloud MCP server. The Mintlify management MCP server manages documentation and uses a different account and authorization flow.</Note>
-
-## BYOK tools
-
-Use discovery for currently wired tools; older provider command lists are not a promise of native availability. See [BYOK boundaries](/developers/byok) for provider credentials and revisions, and [plugin API and MCP](/developers/plugin-api-mcp) for installed extension tools.
-
-Source: native tool discovery (`crates/control-plane/src/first_party_mcp.rs`), Hosting tools (`crates/control-plane/src/resource_hosting.rs`) and OAuth authority (`crates/oauth/src/mcp_authority.rs`).
+With your separate account credential, use `GET /v1/account/mcp-delegations` to list delegations and `DELETE /v1/account/mcp-delegations/{id}` to revoke one. Host the login and consent integration with the approved profile before enabling the pilot for customers.

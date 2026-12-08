@@ -1,0 +1,20 @@
+---
+title: "Workload identity federation"
+sidebarTitle: "Workload identity"
+description: "Exchange a GitHub Actions assertion for a short-lived credential that can list apps in one project."
+---
+
+The opt-in workload exchange trusts a signed GitHub Actions OIDC assertion. A Workspace Owner creates a service account, trust provider and exact subject binding using the account credential. The binding includes immutable repository and repository-owner IDs.
+
+The management collection is `/v1/account/workspaces/{workspace}/workload-identity`.
+
+| Request | Purpose |
+| --- | --- |
+| GET the collection | Inspect settings, service accounts, providers and bindings |
+| POST `/service-accounts` or `/providers` | Create the named identity or trust provider |
+| POST `/bindings` | Bind `serviceAccount`, `provider`, `repositoryOwnerId`, `repositoryId` and the exact `subject` |
+| PUT or DELETE `/bindings/{id}/project` | Grant or revoke `apps.read` for one project in the workspace |
+
+Once enabled, POST `workspace`, `provider`, `binding` and the signed `assertion` to `/v1/workload-identity/token`. The assertion needs the exchange audience assigned to that provider. Use the returned `accessToken` with `GET /v1/workload-identity/projects/{project}/apps`. It lasts at most two minutes and Core rechecks the binding and grant.
+
+Test against the intended GitHub workflow before enabling a hosted exchange. [Local acceptance evidence](https://github.com/spitzli/cloud/blob/feat/refactor/docs/acceptance.md)

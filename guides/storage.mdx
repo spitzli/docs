@@ -1,29 +1,13 @@
 ---
-title: "Persistent storage"
-sidebarTitle: "Persistent files"
-description: "Find the mount for durable application files and understand storage retention."
+title: "Registered file areas"
+sidebarTitle: "File storage"
+description: "Inspect workspace file areas and understand how Core assigns SFTP and S3 backends."
 ---
 
-Use approved persistent storage for files that must survive application restarts. In the fixed-volume model, the volume is mounted at `/data`; files elsewhere in the container can disappear when it is replaced.
+A Workspace Owner can read registered file-area metadata with the account credential. Use `GET /v1/account/workspaces/{workspace}/file-areas` for the list and `GET /v1/account/workspaces/{workspace}/file-areas/{area}` to inspect one area.
 
-## Allocate storage
+Each area has a purpose, quota and registered backend placement. Core can select a default backend by purpose and a different backend for a specific workspace. An existing area's assigned backend and credential reference are retained. Configuration updates apply to new placements.
 
-When creating or configuring an application, request capacity within the available workspace and cluster allowance. Persistent storage requires a compatible storage agent. The fixed-volume model supports one application replica.
+## Transfer status
 
-Do not assume several replicas can share the same volume or that increasing an application allowance resizes existing storage automatically. Review the operation supported for that service.
-
-## Understand retention
-
-| Action | Effect on persistent data |
-| --- | --- |
-| Stop or restart application | Retains the volume |
-| Delete application | Retains data and storage accounting |
-| Purge retained storage | Permanently destroys the selected data |
-
-Retained bytes still consume capacity. A platform administrator reviews permanent purge separately. Confirm the exact resource in its deletion preview.
-
-## Arrange backups
-
-A retained volume is not a backup. This storage model does not by itself provide replication, automatic cross-node failover or a restore service. Confirm your application's backup destination, schedule and recovery procedure with its operator.
-
-<Warning>Export data consistently before a destructive change. Copying a database file while it is being written may not produce a usable backup.</Warning>
+Core has an opt-in [OpenDAL prototype](https://github.com/spitzli/cloud/blob/feat/refactor/docs/file-storage-prototype.md) for direct SFTP and S3. OpenSSH and MinIO fixtures exercise it locally. A registered area confirms metadata only. Customer uploads and downloads require durable quota, cleanup, runtime routes and provider qualification.

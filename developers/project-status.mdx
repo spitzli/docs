@@ -1,0 +1,24 @@
+---
+title: "Project Status reference extension"
+sidebarTitle: "Project Status example"
+description: "Build the reference gRPC provider, use its typed SDK and verify the four public bindings."
+---
+
+The [Project Status example](https://github.com/spitzli/cloud/tree/feat/refactor/examples/m5-project-status) returns a synthetic status label for an authorized project. The provider reads the approved `statusLabel` setting when configured.
+
+| Interface | Binding |
+| --- | --- |
+| REST | `GET /v1/projects/{project_id}/extensions/example.projectstatus.v1/status` |
+| gRPC | `/example.projectstatus.v1.ProjectStatus/GetStatus` |
+| WebSocket | `example.projectstatus.v1.status` |
+| MCP | `example_projectstatus_v1_status` |
+| Required grant | `example.projectstatus.v1.status.read` |
+
+```sh
+just extension-descriptor
+just test-extension
+just bundle-extension
+just test-extension-sdk
+```
+
+The acceptance suite invokes the separately built provider over all four transports. It verifies cross-project denial, approval checks, private route behavior, instance drain, revision rollback and request ID correlation. The SDK test installs the project-status client and the shared `@spitzli/cloud-client` from generated local bundles. Read the [SDK example](https://github.com/spitzli/cloud/blob/feat/refactor/examples/m5-project-status/sdk/README.md) to use it with a gRPC or browser transport.

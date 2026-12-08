@@ -1,29 +1,18 @@
 ---
 title: "Contribute to the docs"
-sidebarTitle: "Contribute to the docs"
-description: "Edit the public guides, import generated API contracts and validate the Mintlify site."
+sidebarTitle: "Documentation"
+description: "Update guides and API contracts from the Greenfield Cloud implementation."
 ---
 
-Edit the relevant page in [spitzli/docs](https://github.com/spitzli/docs). The repository root contains the Mintlify site, navigation and branding.
+Edit the relevant page in [spitzli/docs](https://github.com/spitzli/docs). This repository contains the public Mintlify site. Use the [Greenfield Cloud source](https://github.com/spitzli/cloud/tree/feat/refactor) and its acceptance evidence. Label deployment qualification and prototypes explicitly.
 
-<Steps>
-  <Step title="Check the source">
-    Confirm the behavior in the Cloud source and its release evidence. Use the hosted guides for current features and mark new Core contracts as preview until their hosted release is verified.
-  </Step>
-  <Step title="Update the content">
-    Keep existing public URLs where possible. Add a title and description to each new MDX page and link it from `docs.json`. Use example IDs and synthetic values in snippets.
-  </Step>
-  <Step title="Refresh affected specifications">
-    Generate the contract in the [Cloud code repository](https://github.com/spitzli/cloud), then run the [reference importer](https://github.com/spitzli/docs#update-the-api-contracts) against the reviewed commit. Preserve existing authentication and protocol addresses while a compatibility contract remains active.
-  </Step>
-  <Step title="Validate before publishing">
-    From the docs repository root, use Node.js 24 and run the pinned Mintlify checks.
+For API updates, generate the contracts in the Cloud checkout and run the [reference importer](https://github.com/spitzli/docs#refresh-generated-contracts) against the reviewed revision. Keep internal service endpoints, operational handovers and credentials out of the public tree.
 
-    ```sh
-    npx --yes mint@4.3.147 validate
-    npx --yes mint@4.3.147 broken-links --check-anchors --check-redirects
-    ```
-  </Step>
-</Steps>
+Use Node.js 24 and run the pinned checks from the documentation repository root.
 
-Preview locally with `npx --yes mint@4.3.147 dev --no-open`. After publishing through the connected Mintlify project, check that [docs.spitzli.cloud](https://docs.spitzli.cloud) serves the expected version.
+```sh
+npx --yes mint@4.3.147 validate
+npx --yes mint@4.3.147 broken-links --check-anchors --check-redirects
+```
+
+Preview with `npx --yes mint@4.3.147 dev --no-open`. After publication, verify the live routes and generated reference.

@@ -1,44 +1,19 @@
 ---
-title: "Git builds and deployments"
-sidebarTitle: "Git-based deployments"
-description: "Build a commit in an activated project, inspect its output and follow publication."
+title: "Build and deploy from Git"
+sidebarTitle: "Git builds"
+description: "Queue an immutable Git commit on a configured project and track build and deployment separately."
 ---
 
-<Info>Use this guide for a project with an activated repository source. Ask your workspace administrator to confirm that the repository and build service are available for the project.</Info>
+Use a project with an approved source mapping, a running build worker and a registry the runtime provider can reach. The local BuildKit profile is for trusted repositories. Admission for untrusted customer builds remains a hosted isolation gate.
 
-## Check the prerequisites
+## Queue a build
 
-Your project needs configured Hosting, an authorized repository source, a permitted branch and target, build capacity and a registry destination. A saved URL or visible Builds page does not satisfy those requirements. New GitHub account access and repository authorization still require your provider.
+Send a full commit ID to `POST /v1/projects/{project}/apps/{app}/builds`. Include the app's current generation in `If-Match`, and an idempotency key. Your product credential needs `apps.deploy`. The worker checks the commit against the permitted branch and publishes a digest.
 
-If you can manage the project and Console shows **No repository source**, use
-**Connect a repository** to select an already authorized GitHub account,
-repository and existing application target. Review the branch, relative root
-directory and strategy, then select **Connect repository**. Saving a source does
-not start a build or approve publication. Read-only views cannot save it. If no
-account or repository is available, ask your provider to update access and refresh
-the list; an application must exist in the project first.
+Read the build returned through `Location`. If permission and generation checks still pass, a successful build queues a separate deployment. Follow its operation to verify workload readiness. For the builder output, request the separate [build log permission](/guides/logs#build-logs).
 
-Where source settings are available, review the branch, relative build context and build strategy. Supported strategies can include automatic detection, Dockerfile or Railpack. Use the controls offered for the activated source; availability differs by build backend.
+## Receive push events
 
-## Build a commit
+GitHub and GitLab push integrations use explicitly configured project sources. The GitHub App reporting profile can publish check runs and deployment statuses. GitHub repository verification in Console confirms access to an existing mapping.
 
-1. Open the project's **Builds** view and select the **Repository source**.
-2. Resolve the displayed blockers before selecting **Build latest commit**.
-3. Select the commit in **Build history** to inspect its status, phase and retained logs.
-4. If the build fails, read the error and logs before requesting another build. Use **Cancel build** only while it is available.
-
-A queued request has not started execution. A successful build confirms output was retained; deployment has its own status.
-
-## Follow publication
-
-Review **Publications** below the build history. When approval is required and you have permission, use **Approve publication**. Follow **Rollout operation** for deployment progress and check the application endpoint after **Deployment ready**.
-
-Build success does not prove application health, successful data migrations or zero downtime. Existing applications can keep serving while a build is blocked; application rollout has separate availability implications.
-
-## Redeploy or recover
-
-For an eligible retained version, **Redeploy this version** starts a new deployment of that version. It does not restore application data or reverse a database migration.
-
-When a request has an uncertain outcome, use the existing request's retry or ask the operator to reconcile it. Do not submit multiple independent requests to force progress. Keep the build, publication and operation IDs when [reporting a problem](/guides/troubleshooting).
-
-For the development branch, see the [Core API preview](/api-reference). These Console steps describe the current hosted product.
+See the [Core build configuration](https://github.com/spitzli/cloud/blob/feat/refactor/docs/operations.md#queued-git-builds-in-the-local-profile) for fixture setup and webhook behavior.

@@ -1,29 +1,19 @@
 ---
-title: "Accounts and access"
-sidebarTitle: "Accounts and permissions"
-description: "Sign in, accept an invitation and manage your account security."
+title: "Accounts and workspace access"
+sidebarTitle: "Accounts and access"
+description: "Sign in, receive your personal workspace and join another workspace by invitation."
 ---
 
-Open [Console](https://console.spitzli.cloud) with the email address approved for your account. Account identity, workspace membership and website permissions are separate. A customer's contact email does not grant access.
+Sign in through the configured OIDC provider. Core verifies the identity and uses its issuer and subject as the account key. On the first verified account sign-in, Core creates one personal workspace and a default project. A repeated sign-in returns the existing workspace.
 
-## First sign-in
+When registration is enabled, the Console directs new users to the configured customer organization. In the Zitadel profile, `Cloud` is the customer organization. Approved Staff from `Admin` can sign in as customers with the same identity and a separate customer credential.
 
-If you have not set your password, select **Forgot password?** on the sign-in page. Enter your confirmed account email, open the single-use email link and choose your password. Complete any multi-factor challenge shown after sign-in.
+## Join a workspace
 
-The current hosted Console uses Neon Managed Auth for sign-in. Core retains account approval, workspace roles, website grants, MFA and passkey checks. Connecting your own Neon account is a [separate provider connection](/guides/byok-neon).
+A Workspace Owner issues an invitation for your verified account email and selects a role. Sign in, complete personal workspace setup and redeem the token through the [account API](/api-reference/account#invitations-and-members). Core returns the token to the owner once for delivery. Invitations expire after 24 hours.
 
-## Workspace membership
+You keep your personal workspace when you join another workspace. Your role only applies in the workspace that granted it. A Staff login can use an ordinary customer invitation.
 
-An authorized administrator invites members. Complete account setup and accept the invitation before opening the workspace. Owners, administrators and members have different permissions; workspace roles do not grant platform operator access. Last-administrator protections can block removal.
+## Workspace ownership
 
-For websites, owners and administrators of a mapped workspace can receive administrator access. Members need an enabled website grant. A revoked grant, disabled binding or suspended account can still prevent access.
-
-## Secure your account
-
-Open **Account security** from Console's account menu to manage your password, passkeys, MFA and recovery codes. Operators must complete the required security setup. MFA-enabled accounts must complete the additional challenge after their password is accepted.
-
-<Note>Existing passkeys and authentication issuer addresses remain bound to `auth.webdock.dev`. Start account actions from Console; changing the hostname of an authentication link can break the flow.</Note>
-
-Central sign-out invalidates access tied to the current session. Manage other sessions separately. Website CMS access uses your Spitzli Cloud identity rather than an independent website password.
-
-For the development branch, see the [Core API preview](/api-reference). These Console steps describe the current hosted product.
+Projects belong to a workspace. A workspace can have multiple Owners. An existing Owner can promote an active member, and the API requires at least one Owner to remain. Reader, Writer, Admin and custom roles control access as described in the [role reference](/api-reference/account#roles).

@@ -1,0 +1,50 @@
+---
+title: "Account and workspace API"
+sidebarTitle: "Accounts and roles"
+description: "Bootstrap a personal workspace, redeem invitations and manage workspace roles."
+---
+
+Use the [account credential](/developers/authentication). These REST routes are separate from the generated app and operation contract.
+
+## Onboarding and listings
+
+| Request | Purpose |
+| --- | --- |
+| `POST /v1/account/personal-workspace` | Ensure a personal workspace and default project for an existing verified account. |
+| `POST /v1/account/register` | Ensure the same resources after sign-up when self-service registration is enabled. |
+| `GET /v1/account/workspaces` | List accessible workspaces. |
+| `GET /v1/account/workspaces/{workspace}/projects` | List accessible projects in a workspace. Entries include display names and icons. |
+
+Both onboarding routes return the workspace and project IDs as decimal strings. The first call creates the workspace and a default project with a one-app initial quota. Pagination uses the returned `nextCursor` as `after`.
+
+## Invitations and members
+
+| Request | Purpose |
+| --- | --- |
+| `POST /v1/account/workspaces/{workspace}/invitations` | Invite a verified email with `email` and `role`. Include `roleRevision` for a custom role. |
+| `POST /v1/account/workspace-invitations/accept` | Redeem the `token` in the request body after signing in. |
+| `GET /v1/account/workspaces/{workspace}/members` | List active members. |
+| `DELETE /v1/account/workspaces/{workspace}/members/{principal}` | Revoke that member's workspace access. |
+
+An invitation expires after 24 hours. An owner receives the token once and shares it with the invitee. When comparing the verified email, Core preserves the local part and compares the domain case-insensitively. Removing a member revokes access in that workspace and reaches streams through live authorization checks. Accepted worker operations keep their durable lifecycle.
+
+## Roles
+
+| Role | API key | Access |
+| --- | --- | --- |
+| Reader | `viewer` | `apps.read` |
+| Writer | `operator` | `apps.read`, `apps.update`, `apps.deploy` |
+| Admin | `deployer` | All five app permissions |
+| Owner | `owner` | Admin app permissions plus workspace member, invitation and role management |
+
+The five app permissions are `apps.read`, `apps.create`, `apps.update`, `apps.delete` and `apps.deploy`. Custom roles select from this set. Include `apps.read` for users who must read apps or observe their operations. Logs and extension actions use separate grants.
+
+| Request | Purpose |
+| --- | --- |
+| `GET /v1/account/workspaces/{workspace}/roles` | List predefined roles, available permissions and custom roles. |
+| `POST /v1/account/workspaces/{workspace}/roles` | Create a custom role with `name` and `permissions`. |
+| `PUT /v1/account/workspaces/{workspace}/roles/{role}` | Update a custom role using `expectedRevision`. |
+| `DELETE /v1/account/workspaces/{workspace}/roles/{role}?expectedRevision={revision}` | Disable a custom role. |
+| `PUT /v1/account/workspaces/{workspace}/members/{principal}/role` | Assign a role to an active member. Include `roleRevision` for a custom role. |
+
+A role assignment can promote an active member to Owner. Invitations cannot assign Owner directly. Core requires at least one Owner to remain. Updating a custom role invalidates invitations pinned to its previous revision.

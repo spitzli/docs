@@ -1,8 +1,7 @@
 # Spitzli Cloud public documentation
 
-- This repository owns the public Mintlify site. Read README.md and docs.json first.
-- Preserve established page routes and protocol addresses. Mark Core API preview guidance explicitly. Verify hosted claims against the implementation and release evidence.
+- Use the Greenfield Cloud implementation and its acceptance evidence as sources. Distinguish tested local behavior from hosted qualification and planned work.
 - Use English MDX, descriptive frontmatter, root-relative links and language-tagged code fences.
-- Keep Staff endpoints, internal records and secrets out of the public tree. Navigation visibility and .mintignore do not control access to GitHub files.
-- Refresh the public API references with scripts/import-reference.mjs. Keep interactive requests disabled for preview contracts.
+- Keep Staff endpoints, internal records and secrets out of the public tree.
+- Refresh the generated public API references with scripts/import-reference.mjs. Mintlify renders REST operations from OpenAPI. Keep the playground disabled for the development contract.
 - Use Node.js 24 with the Mintlify version in README.md. Run validation and broken-link checks before publication.

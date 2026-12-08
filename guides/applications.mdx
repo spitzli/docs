@@ -1,61 +1,19 @@
 ---
-title: "Applications and deployments"
+title: "Update and inspect applications"
 sidebarTitle: "Application lifecycle"
-description: "Inspect application health, runtime configuration, rollouts and retained data."
+description: "Check desired and observed app state, track operations and safely update or delete an app."
 ---
 
-Open the application's project in [Console](https://console.spitzli.cloud). Applications have their own configuration, runtime state, operations and logs. Hosting must be enabled and assigned before you can create or change a workload.
+List apps in a project or read a single app through the [public API](/api-reference). The app's generation is its revision for conditional changes. A queued operation records an accepted change. The provider confirms whether that change took effect.
 
-For a new workload, follow [Set up an application](/guides/project-setup).
+## Update or delete
 
-## Check the application
+Read the application to get its current generation. Send the quoted generation as `If-Match` on update or delete and include an idempotency key. You need the relevant `apps.update` or `apps.delete` permission. A stale generation requires a new read before retrying.
 
-Review its observed state, recent operation and expected endpoint. Use logs to investigate a startup or healthcheck failure. An accepted operation is still in progress until its result and runtime observation are available.
+Watch the operation or poll its `Location`. When the provider cannot confirm a mutation, Core retains the allocation and continues reconciliation. Report the operation ID if it remains unresolved.
 
-| State | Next step |
-| --- | --- |
-| Running or ready | Check application health and the expected endpoint |
-| Change in progress | Follow the existing operation |
-| Stopped | Use **Start application** when needed and permitted |
-| Failed or needs review | Read the operation error and resolve the reported condition |
+## Runtime profiles
 
-Where authorized, use **Stop application**, **Start application** or **Restart application**. Wait for the current operation before requesting another change. If the result is uncertain, use the existing request's retry or ask an operator to reconcile it.
+The local Docker profile exercises a private one-replica container. The Kubernetes profile manages Deployments and can create a ClusterIP Service for an app that declares HTTP. When HTTP is configured, the app needs to listen on its Pod interface and serve the declared readiness path.
 
-## Configure the runtime
-
-Use the application's available settings for its image, resources, healthcheck and environment. Keep secrets in private environment fields. An image must be pinned to an immutable digest supported by the assigned runtime.
-
-Durable files belong on approved [persistent storage](/guides/storage), mounted at `/data` in the fixed-volume model. Process restarts retain that volume; the container's temporary filesystem is not durable storage.
-
-### Instance scaling
-
-In application settings, **Fixed instances** selects a constant count.
-**Automatic scaling** appears on qualified clusters where your provider has
-enabled it. Choose minimum and maximum instances and a target CPU utilization;
-the initial target is 70% of each instance's configured CPU. Scaling down has a
-five-minute stabilization period.
-
-Your plan must have capacity for the selected maximum. This reserved maximum is
-different from the number of instances currently running. Use **Refresh live
-instances** on the application overview for a timestamped snapshot of running,
-ready and desired counts. Missing CPU metrics is shown explicitly.
-
-Stop preserves your scaling settings while keeping the application stopped.
-To choose a fixed count again, switch back to **Fixed instances**. Apps using
-local persistent storage stay on a single fixed instance. Shared state and
-background jobs must support multiple concurrent processes before you enable
-automatic scaling.
-
-Default public project addresses use `spitzli.site` where address allocation is enabled. Use the exact HTTPS address displayed in Console. A custom domain requires its own configuration and verification.
-
-## Builds and publication
-
-For explicitly activated repository sources, use [Git builds and deployments](/guides/git-deployments). Git self-service is not generally available. Build success confirms build output; publication and application readiness have separate states.
-
-Redeploying a retained version does not restore application data or reverse migrations. Review compatibility before deploying an older image.
-
-<Warning>Deleting an application and permanently purging its storage are separate operations. Review the current deletion preview and retained data before confirming either action.</Warning>
-
-For customer-owned infrastructure, see [Bring your own accounts](/guides/byok). Connecting a provider does not automatically deploy an application.
-
-For the development branch, see the [Core API preview](/api-reference). These Console steps describe the current hosted product.
+Check [domains](/guides/domains) for external routing and [logs](/guides/logs) for separately authorized runtime output.

@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "Spitzli Cloud",
-  "description": "Set up your Spitzli Cloud workspace, run applications and build against the public API.",
+  "description": "Build and operate applications with the Spitzli Cloud Greenfield control plane.",
   "colors": {
     "primary": "#0F766E",
     "light": "#5EEAD4",
@@ -20,13 +20,13 @@
         "tab": "Guides",
         "groups": [
           {
-            "group": "Start here",
+            "group": "Get started",
             "pages": [
               "index",
               "quickstart",
+              "guides/status",
               "guides/console",
-              "guides/access",
-              "guides/plans-and-billing"
+              "guides/access"
             ]
           },
           {
@@ -35,31 +35,9 @@
               "guides/project-setup",
               "guides/applications",
               "guides/git-deployments",
+              "guides/domains",
+              "guides/logs",
               "guides/storage",
-              "guides/databases"
-            ]
-          },
-          {
-            "group": "Websites and Mail",
-            "pages": [
-              "guides/websites",
-              "guides/managed-cms",
-              "guides/mail"
-            ]
-          },
-          {
-            "group": "Connect providers",
-            "pages": [
-              "guides/byok",
-              "guides/byok-neon",
-              "guides/byok-kubernetes",
-              "guides/byok-vercel",
-              "guides/byok-mail"
-            ]
-          },
-          {
-            "group": "Get help",
-            "pages": [
               "guides/troubleshooting"
             ]
           }
@@ -69,52 +47,29 @@
         "tab": "Developers",
         "groups": [
           {
-            "group": "Hosted integrations",
+            "group": "Integrate",
             "pages": [
               "developers/overview",
               "developers/authentication",
               "developers/mcp",
-              "developers/byok",
-              "developers/registry",
-              "developers/website-integration"
+              "developers/workload-identity"
             ]
           },
           {
-            "group": "Mail",
-            "pages": [
-              "developers/mail-quickstart",
-              "developers/mail-api",
-              "developers/mail-webhooks"
-            ]
-          },
-          {
-            "group": "Plugins",
+            "group": "Extensions",
             "pages": [
               "developers/plugins",
-              "developers/plugin-releases",
-              "developers/managed-apps",
-              "developers/managed-analytics",
-              "developers/project-notes",
               "developers/plugin-manifest",
-              "developers/plugin-api-mcp",
-              "developers/plugin-jobs",
-              "developers/managed-registry"
+              "developers/plugin-configuration",
+              "developers/project-status",
+              "developers/plugin-releases"
             ]
           },
           {
-            "group": "Current Core installation",
-            "pages": [
-              "developers/self-hosting",
-              "developers/core-distribution",
-              "developers/initial-setup",
-              "developers/modules",
-              "developers/auth-adapters"
-            ]
-          },
-          {
-            "group": "Contribute",
+            "group": "Core development",
             "pages": [
               "developers/local-development",
+              "developers/self-hosting",
               "developers/documentation"
             ]
           }
@@ -124,28 +79,20 @@
         "tab": "API Reference",
         "groups": [
           {
-            "group": "Core API preview",
+            "group": "Use the API",
             "pages": [
               "api-reference/index",
               "api-reference/rest",
+              "api-reference/account",
               "api-reference/transports"
             ]
           },
           {
-            "group": "Core REST operations",
+            "group": "App, build and operation endpoints",
             "openapi": {
               "source": "/openapi/core.json",
               "directory": "api-reference/core"
             }
-          }
-        ]
-      },
-      {
-        "tab": "Mail contract reference",
-        "groups": [
-          {
-            "group": "Mail API",
-            "openapi": "/openapi/mail.json"
           }
         ]
       }
@@ -154,12 +101,8 @@
   "navbar": {
     "links": [
       {
-        "label": "Website",
-        "href": "https://spitzli.cloud"
-      },
-      {
-        "label": "GitHub",
-        "href": "https://github.com/spitzli/cloud"
+        "label": "Core source",
+        "href": "https://github.com/spitzli/cloud/tree/feat/refactor"
       },
       {
         "label": "Docs source",
@@ -168,13 +111,13 @@
     ],
     "primary": {
       "type": "button",
-      "label": "Open Console",
-      "href": "https://console.spitzli.cloud"
+      "label": "Run locally",
+      "href": "/quickstart"
     }
   },
   "footer": {
     "socials": {
-      "github": "https://github.com/spitzli/cloud"
+      "github": "https://github.com/spitzli/cloud/tree/feat/refactor"
     }
   },
   "contextual": {

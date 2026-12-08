@@ -1,0 +1,23 @@
+---
+title: "Map a domain to an app"
+sidebarTitle: "Domains and TLS"
+description: "Reserve a managed hostname or prove a custom domain and follow routing activation."
+---
+
+Domain mappings are optional. The app needs an HTTP target and the installation needs an enabled domain and edge-routing profile. Use the authenticated product API for the project and app.
+
+The collection is `/v1/projects/{project}/apps/{app}/domains`.
+
+<Steps>
+  <Step title="Claim a managed or custom name">
+    POST `{"kind":"managed","slug":"hello"}` for the default `hello.spitzli.space` name. Use `"zone":"site"` to request `.spitzli.site` when that zone is enabled. For your own name, POST `{"kind":"custom","hostname":"hello.example.org"}`.
+  </Step>
+  <Step title="Verify a custom name">
+    Publish the TXT record from the response. POST to the collection entry's `/{domain}/verify` route. An unverified claim expires after 30 minutes. Keep the TXT proof in place while the route is published.
+  </Step>
+  <Step title="Wait for routing">
+    GET the collection and check the mapping. A verified name can be `routing_pending` until the edge confirms the route. Public TLS certificates are supplied by the deployment. Certificate automation is outside the current path.
+  </Step>
+</Steps>
+
+Use DELETE on `/{domain}` to remove a mapping. The hostname stays reserved while the edge withdraws an active route. If a mapping is paused after DNS proof or app HTTP was lost, correct the condition, remove the mapping and claim it again.

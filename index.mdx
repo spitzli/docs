@@ -1,29 +1,21 @@
 ---
-title: "Spitzli Cloud documentation"
+title: "Spitzli Cloud"
 sidebarTitle: "Overview"
-description: "Set up your workspace, connect providers, deploy applications and integrate with Spitzli Cloud."
+description: "Build and operate applications with the Spitzli Cloud control plane."
 ---
 
 <div className="spitzli-docs-intro">
-  <p>Start in your workspace. Set up access, connect a provider you already use, or follow an application from its first image to a healthy deployment.</p>
+  <p>Run a sandbox, deploy an application from an immutable image, and follow the operation through to a verified result.</p>
   <img src="/assets/hub.svg" width="216" height="190" alt="" />
 </div>
 
 <Columns cols={2}>
-  <Card title="Set up your workspace" icon="rocket" href="/quickstart">Sign in, confirm access and choose your first task.</Card>
-  <Card title="Deploy an application" icon="server" href="/guides/project-setup">Choose an immutable image and follow its rollout.</Card>
-  <Card title="Connect a provider" icon="plug" href="/guides/byok">Link your database, build, cluster or Mail account.</Card>
-  <Card title="Build an integration" icon="code" href="/developers/overview">Find the hosted API, OAuth resource or plugin contract for your use case.</Card>
+  <Card title="Run the sandbox" icon="rocket" href="/quickstart">Start a disposable installation and try the API or demo UI.</Card>
+  <Card title="Deploy an application" icon="server" href="/guides/project-setup">Create the app and check its actual readiness.</Card>
+  <Card title="Explore the API" icon="code" href="/api-reference">Choose REST, gRPC, WebSocket or MCP.</Card>
+  <Card title="Build an extension" icon="cube" href="/developers/plugins">Use the current Protobuf contract and a private gRPC provider.</Card>
 </Columns>
 
-## Build with the Core API preview
+## Scope of this documentation
 
-Explore the upcoming REST, gRPC, WebSocket and MCP contracts in an isolated sandbox. For existing integrations, use the hosted API identified in the relevant guide.
-
-- [Core API preview](/api-reference)
-- [Mail API behavior](/developers/mail-api)
-- [Authentication for existing integrations](/developers/authentication)
-
-## Find help
-
-[Accounts and access](/guides/access) explains invitations and workspace roles. [Plan and usage](/guides/plans-and-billing) covers resource limits. If a workspace, connection or deployment is missing, start with [troubleshooting](/guides/troubleshooting).
+These guides cover the current Greenfield Core and its tested local profiles. For hosted deployment gates, optional services and prototype boundaries, see [What's available](/guides/status).
