@@ -9,12 +9,12 @@ Deployment availability depends on the installation. The public documentation de
 | Area | Current state |
 | --- | --- |
 | App lifecycle | Core accepts image-based create, update and delete operations. Local Docker and Kubernetes providers exercise reconciliation. |
-| Console | The browser service supports account onboarding, workspace listing, app views, GitHub repository verification and build details. The separate demo UI covers more API flows with synthetic credentials. |
+| Console | The browser service supports account onboarding, workspace listing, app views, GitHub repository verification, build details and authorized project extension tools. The separate demo UI covers more API flows with synthetic credentials. |
 | Identity and IAM | Core uses OIDC, with Zitadel tested locally. Accounts, personal workspaces, invitations, multiple owners and custom roles are implemented. The deployed sign-up flow and email delivery need staging verification. |
 | Builds | The PostgreSQL queue, BuildKit worker, GitHub and GitLab push hooks, and GitHub reporting are optional. Hosted admission for untrusted customer builds needs isolation qualification. |
 | Domains | Managed and custom claims are implemented. Local Kubernetes routing exercises edge observations with test TLS. Public routing and certificate provisioning need a qualified deployment. |
 | Files | Workspace owners can inspect registered areas. Direct SFTP and S3 transfers are an opt-in adapter prototype with fixture tests. Customer transfer routes are unavailable. |
-| Extensions | The current contract supports an approved project-scoped unary read over four transports. Typed settings and declarative UI slots are implemented. Customer UI rendering of those slots is pending. |
+| Extensions | The current contract supports an approved project-scoped unary read over four transports. The Staff panel renders approved scalar settings, and the Console renders authorized project tools. The public template and CLI are available. Hosted installation still requires operator approval and grants. |
 | Mail | There is no Mail product, SMTP service, mailbox feature or Mail API. Account verification email belongs to the identity provider. |
 | Support | Chatwoot is the selected optional provider. The Core integration and public support entry are pending. |
 

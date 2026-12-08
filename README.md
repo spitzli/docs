@@ -1,6 +1,6 @@
 # Spitzli Cloud documentation
 
-This repository publishes [docs.spitzli.cloud](https://docs.spitzli.cloud) from `main` through Mintlify. The Greenfield implementation on [spitzli/cloud](https://github.com/spitzli/cloud/tree/feat/refactor) is the source for capability and contract claims. This edition uses the [reviewed Core revision](https://github.com/spitzli/cloud/tree/41bfac52248a919e0703944abd0ab8bafcb72b26).
+This repository publishes [docs.spitzli.cloud](https://docs.spitzli.cloud) from `main` through Mintlify. The Greenfield implementation on [spitzli/cloud](https://github.com/spitzli/cloud/tree/feat/refactor) is the source for capability and contract claims. This edition uses the [reviewed Core revision](https://github.com/spitzli/cloud/tree/0c044cf9bbba250f55e2a81f1392901e9f4b35d0).
 
 ## Validate locally
 

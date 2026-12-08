@@ -1,0 +1,37 @@
+---
+title: "List project extension tools"
+sidebarTitle: "Extension discovery"
+description: "Discover the extension reads the current product credential can use in a project."
+---
+
+`GET /v1/projects/{project_id}/extensions`
+
+Use a [product access token](/developers/authentication). Supply the project ID as a positive decimal string. This endpoint accepts no query parameters.
+
+```bash
+curl --cacert "$TEST_CA" \
+  -H "Authorization: Bearer $TEST_TOKEN" \
+  "$TEST_ORIGIN/v1/projects/$TEST_PROJECT/extensions"
+```
+
+The example requires a sandbox with an [approved extension](/developers/plugins) and a project grant for the caller. The standard demo can return an empty list.
+
+## Response
+
+A successful response contains an `items` array. Each entry contains the extension's `namespace`, the declared project tool `title` and its Core-relative REST read `path`.
+
+```json
+{
+  "items": [
+    {
+      "namespace": "example.projectstatus.v1",
+      "title": "Project status",
+      "path": "/v1/projects/123456789/extensions/example.projectstatus.v1/status"
+    }
+  ]
+}
+```
+
+Core lists a tool only if the manifest declares `project_tools` and the caller passes the live invocation checks for that project. These checks cover permissions, provider approval and any required configuration. When no tool is available to the caller, the response is `{"items":[]}`. Core sends `Cache-Control: no-store`.
+
+Call the returned path at the Core origin with the same product credential. Core rechecks access at invocation, including after a grant has been revoked. In the Console, the same discovery route supplies the tools at `/projects/{project}/tools`.

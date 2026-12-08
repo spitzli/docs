@@ -14,6 +14,8 @@ Core passes the selected provider instance's settings in the binary gRPC metadat
 
 Use `ui` entries with `slot` and `title`. The current slots are `installation_settings` and `project_tools`. Each may be declared once. The installation settings contribution requires a configuration message.
 
-Core publishes the declarative metadata for approved contracts. The customer Console still needs the views that render these contributions. Independently deployed UI bundles and microfrontend embedding remain future work.
+The Staff panel renders the installation settings form from the approved schema for the provider instance. Staff can edit scalar fields, including text, numbers, enums and booleans. Nested messages, lists and maps are shown read-only and preserved on save. Core checks the revision and audits the Staff actor.
+
+The customer Console renders project tools under `/projects/{project}/tools`. It lists only tools Core authorizes and rechecks access when the user opens or runs a tool. See [Extension discovery](/api-reference/extensions) for the public REST response. Independently deployed UI bundles and microfrontend embedding remain future work.
 
 [Project Status](/developers/project-status) includes a `statusLabel` setting and both UI slots.

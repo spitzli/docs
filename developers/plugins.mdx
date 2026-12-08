@@ -6,6 +6,22 @@ description: "Add a project-scoped read operation using the current typed Protob
 
 An extension adds one project-scoped, unary read RPC. The extension service runs separately from Core. Its YAML manifest pins a compiled Protobuf descriptor and maps that same RPC to REST, gRPC, WebSocket and MCP.
 
+## Create a working plugin
+
+Use the [Apache-2.0 GitHub template](https://github.com/spitzli/cloud-plugin-template) to start with a working provider, a pinned descriptor, typed settings and both UI slots. From a checkout of the template, generate an independent plugin with your own namespace.
+
+```sh
+cargo run --locked -p cloud-plugin -- new ../invoice-status \
+  --name "Invoice status" --namespace acme.invoices.v1 --version 0.1.0
+cd ../invoice-status
+cargo test --locked
+cargo run --locked -p cloud-plugin -- descriptor --check
+```
+
+The CLI writes the provider, tests, manifest and Protobuf source and pins the generated descriptor. Choose an empty destination directory. After changing the Protobuf source, run `cargo run --locked -p cloud-plugin -- descriptor` to update the descriptor and manifest digest.
+
+## Install and test the plugin
+
 <Steps>
   <Step title="Define the RPC">
     Choose a versioned package, accept a Core `ProjectId` and return a typed response. See the [manifest reference](/developers/plugin-manifest).
@@ -17,7 +33,7 @@ An extension adds one project-scoped, unary read RPC. The extension service runs
     Core requires an approved manifest, an active provider instance and an explicit project grant for the extension action. MCP also requires the action scope in the token.
   </Step>
   <Step title="Exercise all supported transports">
-    Use the [Project Status example](/developers/project-status) to check successful calls, unknown routes, denied requests and live revocation.
+    Use `just test-plugin DIR PROVIDER` in the Cloud checkout with your plugin checkout and compiled provider executable. The harness validates the descriptor, configures the extension and checks allowed and denied calls. Use [Project Status](/developers/project-status) for the four-transport fixture.
   </Step>
 </Steps>
 

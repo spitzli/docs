@@ -84,6 +84,7 @@
               "api-reference/index",
               "api-reference/rest",
               "api-reference/account",
+              "api-reference/extensions",
               "api-reference/transports"
             ]
           },
