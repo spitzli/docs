@@ -27,4 +27,4 @@ Core imports the portable REST, WebSocket and MCP references. Mail imports the r
 
 ## Publishing
 
-The existing Mintlify site should use `spitzli/docs`, branch `main`, with the documentation directory set to the repository root. Once the source changes, verify the custom domain, a hosted guide, a Core preview operation and the Scalar page.
+The existing Mintlify site should use `spitzli/docs`, branch `main`, with the documentation directory set to the repository root. Once the source changes, verify the custom domain, a hosted guide, and a generated Core REST operation.

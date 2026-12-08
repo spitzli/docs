@@ -128,8 +128,7 @@
             "pages": [
               "api-reference/index",
               "api-reference/rest",
-              "api-reference/transports",
-              "api-reference/scalar"
+              "api-reference/transports"
             ]
           },
           {
@@ -215,5 +214,11 @@
       "format": "woff2",
       "weight": 400
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/api-reference/scalar",
+      "destination": "/api-reference/core/list-non-deleted-apps-in-an-authorized-project-with-an-ascending-id-cursor"
+    }
+  ]
 }
