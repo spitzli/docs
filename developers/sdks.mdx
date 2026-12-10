@@ -28,7 +28,7 @@ proxy eligible calls. Serve browser calls from the same origin or use an install
 that permits your browser origin through its edge CORS policy.
 
 ```ts
-import { connectClient } from "@spitzli/cloud-client/connect";
+import { connectClient } from "@spitzli/cloud/connect";
 
 const cloud = connectClient(coreOrigin);
 const project = { value: projectId };
@@ -52,8 +52,8 @@ Set `grpcTarget` to the host and port of your installation's TLS-enabled
 gRPC listener, such as `api.example.com:443`. Native gRPC uses HTTP/2.
 
 ```ts
-import { client, projectId } from "@spitzli/cloud-client";
-import { grpcTransport } from "@spitzli/cloud-client/node";
+import { client, projectId } from "@spitzli/cloud";
+import { grpcTransport } from "@spitzli/cloud/node";
 
 const transport = grpcTransport({
   target: grpcTarget,
