@@ -28,7 +28,7 @@ proxy eligible calls. Serve browser calls from the same origin or use an install
 that permits your browser origin through its edge CORS policy.
 
 ```ts
-import { connectClient } from "@spitzli/cloud/connect";
+import { connectClient } from "@spitzli/cloud";
 
 const cloud = connectClient(coreOrigin);
 const project = { value: projectId };
@@ -38,7 +38,8 @@ const page = await cloud.apps.listApps(
 );
 ```
 
-Connect uses JSON by default. Use `connectClient(coreOrigin, { protocol: "grpc-web" })`
+The package root works in browsers and on servers with `fetch`. Connect uses
+JSON by default. Use `connectClient(coreOrigin, { protocol: "grpc-web" })`
 for binary gRPC-Web. Both transports support server-streamed operation events
 in the browser.
 
