@@ -4,12 +4,12 @@ sidebarTitle: "Project Status example"
 description: "Build the reference gRPC provider, use its typed SDK and verify the four public bindings."
 ---
 
-The [Project Status example](https://github.com/spitzli/cloud/tree/feat/refactor/examples/m5-project-status) returns a synthetic status label for an authorized project. The provider reads the approved `statusLabel` setting when configured. For a standalone example and the scaffolding CLI, start with the [GitHub template](https://github.com/spitzli/cloud-plugin-template).
+The [Project Status example](https://github.com/cloud-plugin/project-status) returns a synthetic status label for an authorized project. The provider reads the approved `statusLabel` setting when configured. For a standalone example and the scaffolding CLI, start with the [GitHub template](https://github.com/cloud-plugin/template).
 
 | Interface | Binding |
 | --- | --- |
 | REST | `GET /v1/projects/{project_id}/extensions/example.projectstatus.v1/status` |
-| gRPC | `/example.projectstatus.v1.ProjectStatus/GetStatus` |
+| RPC | `/example.projectstatus.v1.ProjectStatus/GetStatus` using Connect or gRPC on a compatible Core |
 | WebSocket | `example.projectstatus.v1.status` |
 | MCP | `example_projectstatus_v1_status` |
 | Required grant | `example.projectstatus.v1.status.read` |

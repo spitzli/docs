@@ -1,21 +1,47 @@
 ---
 title: "API transports"
-description: "Choose REST, native gRPC, WebSocket or MCP for the Greenfield Core."
+description: "Choose Connect, gRPC, REST, WebSocket or MCP for the Greenfield Core."
 ---
 
 | Transport | Use it for | Contract |
 | --- | --- | --- |
-| REST | Request and response calls from scripts and HTTP clients | [OpenAPI](https://raw.githubusercontent.com/spitzli/docs/main/openapi/core.json) |
-| Native gRPC | Typed RPCs and server-streamed operation events | [Protobuf](https://github.com/spitzli/cloud/blob/feat/refactor/contracts/spitzli/cloud/v1/cloud.proto) |
+| Connect | Typed RPCs from a browser or server using JSON or Protobuf over HTTP | [Cloud schema](https://buf.build/spitzli/cloud) |
+| Native gRPC | Typed server clients and server-streamed operation events over HTTP/2 | [Cloud schema](https://buf.build/spitzli/cloud) |
+| gRPC-Web | Binary Protobuf RPCs from a browser | [TypeScript SDK](/developers/sdks) |
+| REST | Resource paths for scripts and HTTP clients, including operation receipts with `Location` | [OpenAPI](https://raw.githubusercontent.com/spitzli/docs/main/openapi/core.json) |
 | WebSocket | Browser requests, operation events and permitted workload logs | [AsyncAPI](https://raw.githubusercontent.com/spitzli/docs/main/api-reference/asyncapi.json) |
 | MCP | Tool access from an OAuth-capable client | [MCP guide](/developers/mcp) |
 
+The Connect migration has passed local acceptance. Check your installation's
+[qualification status](/guides/status) before using its Connect or gRPC-Web endpoint.
+
+## Use the same Core RPC
+
+The Apps and Operations procedure paths accept Connect, native gRPC and binary
+gRPC-Web in a Core build with the migration. Connect reads an app with
+`POST /spitzli.cloud.v1.Apps/GetApp`. REST maps
+`GET /v1/projects/{project}/apps/{app}` to the same Core operation.
+The public REST mappings and OpenAPI paths come from Google HTTP service
+rules. Core checks the same project permissions on each call.
+
+Native gRPC uses an HTTP/2 endpoint. Browser clients use Connect or gRPC-Web
+and can receive server streams. See the [SDK guide](/developers/sdks) for examples.
+
 ## Follow changes over a stream
 
-Use `Operations.WatchEvents` for native gRPC or `operations.v1.watch` with the `spitzli.cloud.v1` WebSocket subprotocol. Browser clients request a one-use ticket from `POST /v1/socket-ticket` before connecting to `/v1/socket`. Persist the last processed operation cursor and acquire a new ticket when reconnecting.
+Use `Operations.WatchEvents` with Connect or native gRPC, or
+`operations.v1.watch` with the `spitzli.cloud.v1` WebSocket subprotocol.
+Browser clients using WebSocket request a one-use ticket from
+`POST /v1/socket-ticket` before connecting to `/v1/socket`.
+Persist the last processed operation cursor and pass it as `after` when
+resuming. Acquire a new ticket when reconnecting over WebSocket.
 
-An operation watch can end or be canceled while its durable operation continues. Workload log follow is a [separate WebSocket command and grant](/guides/logs#workload-logs).
+An operation watch can end or be canceled while its durable operation
+continues. Workload log follow uses a [separate WebSocket command and grant](/guides/logs#workload-logs).
 
 ## Read failures
 
-REST returns Problem Details with a typed `failure`. gRPC encodes the Protobuf `Failure` in status details. WebSocket returns a correlated error frame and MCP returns a tool error. Use the typed code and current operation state before deciding whether to retry.
+REST returns Problem Details with a typed `failure`. Connect and native gRPC
+carry the Protobuf `Failure` as a typed detail. Native gRPC wraps it in
+`google.rpc.Status.details`. WebSocket returns a correlated error frame and MCP returns a
+tool error. Check the typed code and current operation state before retrying.

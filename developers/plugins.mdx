@@ -4,11 +4,11 @@ sidebarTitle: "Extensions"
 description: "Add a project-scoped read operation using the current typed Protobuf and gRPC contract."
 ---
 
-An extension adds one project-scoped, unary read RPC. The extension service runs separately from Core. Its YAML manifest pins a compiled Protobuf descriptor and maps that same RPC to REST, gRPC, WebSocket and MCP.
+An extension adds one project-scoped, unary read RPC. The extension service runs separately from Core. Its YAML manifest pins a compiled Protobuf descriptor and maps the read to REST, RPC, WebSocket and MCP. The locally qualified Core exposes the RPC over Connect, native gRPC and binary gRPC-Web.
 
 ## Create a working plugin
 
-Use the [Apache-2.0 GitHub template](https://github.com/spitzli/cloud-plugin-template) to start with a working provider, a pinned descriptor, typed settings and both UI slots. From a checkout of the template, generate an independent plugin with your own namespace.
+Use the [Apache-2.0 GitHub template](https://github.com/cloud-plugin/template) to start with a working provider, a pinned descriptor, typed settings and both UI slots. Install the [Buf CLI](https://buf.build/docs/cli/installation/). From a checkout of the template, generate an independent plugin with your own namespace.
 
 ```sh
 cargo run --locked -p cloud-plugin -- new ../invoice-status \
@@ -18,7 +18,7 @@ cargo test --locked
 cargo run --locked -p cloud-plugin -- descriptor --check
 ```
 
-The CLI writes the provider, tests, manifest and Protobuf source and pins the generated descriptor. Choose an empty destination directory. After changing the Protobuf source, run `cargo run --locked -p cloud-plugin -- descriptor` to update the descriptor and manifest digest.
+The CLI writes the provider, tests, manifest, plugin Protobuf source and Buf lockfile, then pins the generated descriptor. Buf resolves the shared [Cloud schema](https://buf.build/spitzli/cloud) using the reviewed commit and digest in `buf.lock`. Choose an empty destination directory. After changing the Protobuf source, run `cargo run --locked -p cloud-plugin -- descriptor` to update the descriptor and manifest digest.
 
 ## Install and test the plugin
 
@@ -37,4 +37,22 @@ The CLI writes the provider, tests, manifest and Protobuf source and pins the ge
   </Step>
 </Steps>
 
-Extensions add application-facing actions. Deployment providers implement Core's separate [provider trait and gRPC contract](https://github.com/spitzli/cloud/tree/feat/refactor/crates/provider) for workload lifecycle.
+Extensions add application-facing actions. Deployment providers implement the separate [Provider SDK](https://github.com/cloud-plugin/sdk) contract for workload lifecycle. Browse standalone plugins in the [Cloud Plugin catalog](https://github.com/cloud-plugin).
+
+## Published Protobuf modules
+
+| Module | Contract |
+| --- | --- |
+| [Cloud](https://buf.build/spitzli/cloud) | Cloud app, build and operation API |
+| [Common](https://buf.build/spitzli/common) | Shared provider context and paging |
+| [Hosting](https://buf.build/spitzli/hosting) | Container reconciliation, logs and domain routes |
+| [Identity](https://buf.build/spitzli/identity) | Identity provider capabilities and directory access |
+| [Queue](https://buf.build/spitzli/queue) | Broker event envelope |
+| [Control](https://buf.build/spitzli/control) | Plugin installation, configuration and action contract |
+| [Events](https://buf.build/spitzli/events) | Event envelope and subscriber contract |
+
+Core has locally qualified a RabbitMQ publication path for app provisioning
+events. Automatic dispatch to declarative plugin subscriptions is a separate
+implementation. Provider and control modules describe protocol contracts for
+approved installations. The public Cloud API is documented in the
+[API reference](/api-reference).

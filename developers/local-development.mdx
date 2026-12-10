@@ -9,12 +9,15 @@ Set up the [local checkout](/quickstart) before running tests. The Rust workspac
 | Command | What it exercises |
 | --- | --- |
 | `just check` | Contracts, documentation checks and workspace checks |
-| `just test-api` | REST, gRPC, WebSocket, MCP and PostgreSQL behavior |
+| `just test-api` | Connect and gRPC-Web in Chromium, REST, native gRPC, WebSocket, MCP and PostgreSQL behavior |
 | `just test-demo-ui` | Browser demo with disposable resources |
 | `just test-zitadel` | Local OIDC, account onboarding and MCP authorization |
+| `just test-kubernetes` | Local reconciliation against a Minikube cluster |
 | `just test-docker` | Lifecycle and workload logs against Docker |
 | `just test-config` | Managed settings, Staff onboarding and typed extension configuration |
 | `just test-extension` | Provider approval, live grants and all extension transports |
+| `just test-rabbitmq` | Plugin event outbox and publication to a real local RabbitMQ quorum queue |
+| `just buf-public-check` | Lint and build the public Buf schema modules |
 | `just bundle` | Generated API contracts and SDK artifacts |
 
-Run browser-backed tests after `bunx --no-install playwright install --only-shell chromium`. Kubernetes tests require the documented [local Kubernetes profile](https://github.com/spitzli/cloud/blob/feat/refactor/docs/operations.md#local-kubernetes-development).
+Run browser-backed tests after `bunx --no-install playwright install --only-shell chromium`. The Kubernetes recipe needs Minikube and Docker and starts a dedicated `spitzli-dev` profile.

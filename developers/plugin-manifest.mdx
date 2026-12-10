@@ -13,13 +13,13 @@ The checked-in [Project Status manifest](https://github.com/spitzli/cloud/blob/f
 | `namespace` | Versioned Protobuf package. The package scopes permissions and public bindings. |
 | `version` | Semantic version of the manifest. The default is `0.1.0`. |
 | `descriptor_sha256` | SHA-256 of the exact compiled descriptor bytes. |
-| `rpc` | Unary gRPC method in `/package.Service/Method` form. |
+| `rpc` | Unary procedure in `/package.Service/Method` form, shared by the enabled RPC transports. |
 | `permission` | Namespaced permission ending in `.read`. |
 | `rest` | GET route under `/v1/projects/{project_id}/extensions/{namespace}/`. The path supplies the project ID. |
 | `websocket` and `mcp` | Namespaced operation and tool names. Each receives the project under `{"project":{"value":"PROJECT_ID"}}`. |
 | `private` | When true, callers without access receive the normal unknown-route or unknown-tool response. |
 | `configuration` and `ui` | Optional typed settings and approved labels for [declarative UI slots](/developers/plugin-configuration). |
 
-Core bounds the manifest to 32 KiB and the descriptor to 256 KiB. The public extension gRPC binding accepts one uncompressed Protobuf message up to 16 KiB. The request ID correlates Core and provider logs.
+Core bounds the manifest to 32 KiB and the descriptor to 256 KiB. The public extension RPC accepts one message up to 16 KiB. Native gRPC requires one uncompressed Protobuf frame. Generate the descriptor with the plugin schema and its pinned Buf dependencies. The distributable descriptor contains the plugin's own contract. The request ID correlates Core and provider logs.
 
 Use [Project Status](/developers/project-status) to compile, validate and exercise a real descriptor.

@@ -1,0 +1,72 @@
+---
+title: "SDKs and Protobuf schemas"
+sidebarTitle: "SDKs"
+description: "Use generated SDKs with browser-compatible Connect or native gRPC."
+---
+
+The [Spitzli Cloud schema on Buf](https://buf.build/spitzli/cloud) is public.
+Buf generates language packages from a selected schema commit and code
+generator version. Open the **SDKs** tab to get an installation command.
+Pin the SDK and schema versions in your application for reproducible builds.
+
+The Spitzli TypeScript client adds transport selection, typed errors, and
+operation helpers. Run `just bundle` in the [Cloud checkout](/developers/local-development)
+to build `target/spitzli-cloud-contracts.tar.gz`. Extract the archive and
+install its `packages/client` package locally. The examples below use that bundle.
+
+<Tip>
+Connect and gRPC-Web were verified in Chromium against the local Core.
+Use these examples with a Core build that exposes the relevant protocol.
+See [What's available](/guides/status) for deployment qualification.
+</Tip>
+
+## Use Connect from a browser or server
+
+Use a [product access token](/developers/authentication). For an app with a
+server-side Console session, keep the Core access token on the server and
+proxy eligible calls. Serve browser calls from the same origin or use an installation
+that permits your browser origin through its edge CORS policy.
+
+```ts
+import { connectClient } from "@spitzli/cloud-client/connect";
+
+const cloud = connectClient(coreOrigin);
+const project = { value: projectId };
+const page = await cloud.apps.listApps(
+  { project },
+  { headers: { authorization: `Bearer ${accessToken}` } },
+);
+```
+
+Connect uses JSON by default. Use `connectClient(coreOrigin, { protocol: "grpc-web" })`
+for binary gRPC-Web. Both transports support server-streamed operation events
+in the browser.
+
+For a new mutation, send a unique `idempotency-key` header and reuse it with
+the same input after a lost response. Persist the last consumed event cursor
+before resuming a watch.
+
+## Use native gRPC from Node.js
+
+Set `grpcTarget` to the host and port of your installation's TLS-enabled
+gRPC listener, such as `api.example.com:443`. Native gRPC uses HTTP/2.
+
+```ts
+import { client, projectId } from "@spitzli/cloud-client";
+import { grpcTransport } from "@spitzli/cloud-client/node";
+
+const transport = grpcTransport({
+  target: grpcTarget,
+  accessToken: getProductAccessToken,
+});
+try {
+  const page = await client(transport).apps.list({ project: projectId(project) });
+} finally {
+  transport.close();
+}
+```
+
+For Rust, select the Prost and Tonic generators in the
+**SDKs** tab of the [Cloud module](https://buf.build/spitzli/cloud). For
+other clients, see the [REST guide](/api-reference/rest) and
+[transport guide](/api-reference/transports).

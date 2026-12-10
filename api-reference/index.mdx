@@ -10,7 +10,7 @@ The generated contract covers app lifecycle, build requests and operation replay
   <Card title="Make a REST request" icon="terminal" href="/api-reference/rest">List apps and follow a provisioning operation in the local sandbox.</Card>
   <Card title="Browse REST endpoints" icon="list" href="/api-reference/core/list-non-deleted-apps-in-an-authorized-project-with-an-ascending-id-cursor">Inspect the generated app, build and operation schemas.</Card>
   <Card title="Manage account access" icon="users" href="/api-reference/account">Use account onboarding, invitations, membership and custom roles.</Card>
-  <Card title="Choose a transport" icon="arrows-left-right" href="/api-reference/transports">Use REST, native gRPC, WebSocket or MCP with the same project permissions.</Card>
+  <Card title="Choose a transport" icon="arrows-left-right" href="/api-reference/transports">Choose among Connect, gRPC, REST, WebSocket and MCP.</Card>
 </Columns>
 
 Other REST surfaces have their own guides for [extension discovery](/api-reference/extensions), [domains](/guides/domains), [logs](/guides/logs), [file areas](/guides/storage) and [workload identities](/developers/workload-identity).
@@ -20,7 +20,7 @@ Other REST surfaces have their own guides for [extension discovery](/api-referen
 - [REST OpenAPI](https://raw.githubusercontent.com/spitzli/docs/main/openapi/core.json)
 - [WebSocket AsyncAPI](https://raw.githubusercontent.com/spitzli/docs/main/api-reference/asyncapi.json)
 - [MCP tool catalog](https://raw.githubusercontent.com/spitzli/docs/main/api-reference/mcp.json)
-- [Protobuf source](https://github.com/spitzli/cloud/blob/feat/refactor/contracts/spitzli/cloud/v1/cloud.proto)
-- [TypeScript SDK source](https://github.com/spitzli/cloud/tree/feat/refactor/packages/client)
+- [Cloud Protobuf and generated SDKs on Buf](https://buf.build/spitzli/cloud)
+- [TypeScript SDK guide](/developers/sdks)
 
 Application, build, project and operation IDs are positive decimal strings. Pass them through unchanged. Core checks authorization against the project on each call.
