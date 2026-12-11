@@ -92,6 +92,19 @@ Project Status exercises an additional extension RPC through Core over gRPC. Its
 
 Provider and control modules describe protocol contracts for approved installations. The public Cloud API is documented in the [API reference](/api-reference).
 
+## Resolve secrets and persist jobs
+
+The [Rust plugin host](https://github.com/spitzli/cloud/tree/feat/refactor/crates/plugin-host)
+can bind an allowlist of file-backed secrets to one approved installation.
+The handler resolves aliases on the authenticated server side. To rotate a
+secret, replace its mounted file atomically at the same path.
+
+For durable background work, enable the provider crate's `plugin-jobs`
+feature and apply its schema to the installation's private PostgreSQL database.
+An event consumer can persist an authorized Core delivery using `accept_event`
+before acknowledging. Workers claim and finish jobs under leases. Use each
+job's project and ID to deduplicate external effects on retry.
+
 ## Subscribe to app provisioning events
 
 Implement `EventConsumer.Deliver` from the Events module to receive `AppProvisioned`. The installation operator configures a private gRPC consumer endpoint and grants an exact plugin release access to events from a specific project.

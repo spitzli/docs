@@ -1,13 +1,47 @@
 ---
-title: "Registered file areas"
+title: "Workspace file storage"
 sidebarTitle: "File storage"
-description: "Inspect workspace file areas and understand how Core assigns SFTP and S3 backends."
+description: "Upload, download and delete workspace files on S3 and SFTP."
 ---
 
-A Workspace Owner can read registered file-area metadata with the account credential. Use `GET /v1/account/workspaces/{workspace}/file-areas` for the list and `GET /v1/account/workspaces/{workspace}/file-areas/{area}` to inspect one area.
+The File API provides account-authenticated listing, metadata, proxy upload,
+proxy download and deletion for managed workspace file areas. Workspace owners
+use the API with an account token. Files follow workspace ownership. Each
+new action and ongoing stream checks current access.
 
-Each area has a purpose, quota and registered backend placement. Core can select a default backend by purpose and a different backend for a specific workspace. An existing area's assigned backend and credential reference are retained. Configuration updates apply to new placements.
+Use the [REST reference](/api-reference/rest) for the routes and the
+`storageClient` export from `@spitzli/cloud` for HTTP calls. Upload accepts
+a binary body, a percent-encoded UTF-8 name, its size and its SHA-256. Core
+checks the length and digest before committing metadata. Retry with the same
+idempotency key and intent to get the existing receipt. Download streams the
+body as an attachment. Delete makes the file invisible immediately. Quota
+is released after the cleanup worker confirms object removal.
 
-## Transfer status
+Core assigns a default backend by purpose and can override it for a workspace.
+Registered areas keep their assigned storage destination. The workspace account
+token is distinct from a project API token.
 
-Core has an opt-in OpenDAL prototype for direct SFTP and S3. OpenSSH and MinIO fixtures exercise it locally. A registered area confirms metadata only. Customer uploads and downloads require durable quota, cleanup, runtime routes and provider qualification.
+This path is tested locally with restricted PostgreSQL roles, MinIO and OpenSSH.
+An installation enables the file API separately and qualifies its own backends.
+
+## Installation
+
+1. Build Core with the `file-storage` feature, or select `files: true` in
+   the distribution. Apply the schema through `server migrate`.
+2. Import `file_storage` into managed installation settings. Use a scoped
+   SFTP account or S3 credentials for each designated area. Qualify SSH
+   host keys and chroot behavior before enabling an SFTP destination.
+3. Set `file_secret_dir` for the API and worker. Mount regular private
+   credential files there with the exact reference names in the managed
+   settings. Rotate by atomically replacing file contents at those paths.
+4. Register the areas, start the account REST API and start
+   `server --config cloud.yml file-cleanup-worker` with its worker DSN.
+   Monitor correlated file audit decisions and cleanup retries.
+
+The initial transfer limit is 64 MiB per file, with 16 simultaneous
+transfers per Core replica. Enable S3 only on a qualified unversioned
+bucket or a destination with proven physical purge semantics. Configure
+the S3 lifecycle to abort incomplete multipart uploads. A lost connection
+can leave a provider write in progress. The cleanup worker observes the
+durable drain deadline before deleting the key. Qualified signed transfers
+and their endpoint-specific tests are a separate rollout.

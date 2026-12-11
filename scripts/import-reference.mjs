@@ -25,8 +25,17 @@ const sources = artifacts.map(([path, destination]) => {
 });
 const { paths } = JSON.parse(sources[0][1]);
 const routes = Object.keys(paths);
-if (!routes.length || routes.some(path => !/^\/v1\/projects\/\{project\}\/(apps|operations)(\/|$)/.test(path))) {
-  throw new Error('The OpenAPI document contains paths outside the public app and operation contract');
+const fileAreas = '/v1/account/workspaces/{workspace}/file-areas';
+const storageRoutes = new Set([
+  fileAreas,
+  `${fileAreas}/{area}`,
+  `${fileAreas}/{area}/files`,
+  `${fileAreas}/{area}/files/{file}`,
+  `${fileAreas}/{area}/files/{file}/content`,
+]);
+if (!routes.length || routes.some(path => !/^\/v1\/projects\/\{project\}\/(apps|operations)(\/|$)/.test(path)
+    && !storageRoutes.has(path))) {
+  throw new Error('The OpenAPI document contains paths outside the public Cloud contract');
 }
 for (const [destination, contents] of sources) {
   writeFileSync(new URL(destination, import.meta.url), contents);

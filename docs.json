@@ -90,7 +90,7 @@
             ]
           },
           {
-            "group": "App, build and operation endpoints",
+            "group": "Cloud and storage endpoints",
             "openapi": {
               "source": "/openapi/core.json",
               "directory": "api-reference/core"
