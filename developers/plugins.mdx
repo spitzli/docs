@@ -59,7 +59,7 @@ project tools and operator settings through the plugin manifest.
 ## Cache reconstructible results
 
 Plugin handlers use the same `cache::Cache` trait as Core. The
-[Rust plugin host](https://github.com/spitzli/cloud/tree/feat/refactor/crates/plugin-host#plugin-cache)
+[Rust plugin server](https://github.com/spitzli/cloud/tree/feat/refactor/crates/plugin-server#plugin-cache)
 binds the installation or authorized project scope and supplies the cache
 to the handler. Use a private memory cache for a single plugin process, or
 configure a separate Dragonfly cache for shared results across replicas.
@@ -94,7 +94,7 @@ Provider and control modules describe protocol contracts for approved installati
 
 ## Resolve secrets and persist jobs
 
-The [Rust plugin host](https://github.com/spitzli/cloud/tree/feat/refactor/crates/plugin-host)
+The [Rust plugin server](https://github.com/spitzli/cloud/tree/feat/refactor/crates/plugin-server)
 can bind an allowlist of file-backed secrets to one approved installation.
 The handler resolves aliases on the authenticated server side. To rotate a
 secret, replace its mounted file atomically at the same path.
