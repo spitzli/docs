@@ -67,7 +67,8 @@ try {
 }
 ```
 
-For Rust, select the Prost and Tonic generators in the
-**SDKs** tab of the [Cloud module](https://buf.build/spitzli/cloud). For
-other clients, see the [REST guide](/api-reference/rest) and
-[transport guide](/api-reference/transports).
+## Use native gRPC from Rust
+
+The `spitzli-cloud-sdk` crate in the Core checkout generates typed Prost messages and Tonic clients. It provides transport helpers for TLS, bearer metadata, deadlines, idempotency keys and typed Core errors. Build a standalone crate archive with `cargo package --locked -p spitzli-cloud-sdk`. See the [Rust SDK example](https://github.com/spitzli/cloud/blob/feat/refactor/crates/cloud-sdk/README.md) and [local CLI guide](/developers/local-development#use-the-rust-cli).
+
+To generate bindings for other languages, choose the generator under **SDKs** in the [Cloud module](https://buf.build/spitzli/cloud). See the [REST guide](/api-reference/rest) and [transport guide](/api-reference/transports) for other transports.

@@ -9,7 +9,7 @@ Use a Linux machine with Docker, the [pinned Rust toolchain](https://github.com/
 <Steps>
   <Step title="Check out the current Core">
     ```sh
-    git clone --branch feat/refactor https://github.com/spitzli/cloud.git
+    git clone --recurse-submodules --branch feat/refactor https://github.com/spitzli/cloud.git
     cd cloud
     bun install --frozen-lockfile
     ```
@@ -24,4 +24,4 @@ Use a Linux machine with Docker, the [pinned Rust toolchain](https://github.com/
   </Step>
 </Steps>
 
-Next, [make a REST request](/api-reference/rest) or check the [Console and demo capabilities](/guides/console).
+Next, [make a REST request](/api-reference/rest), check the [Console and demo capabilities](/guides/console), or [build a distribution](/developers/local-development#build-a-distribution).

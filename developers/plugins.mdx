@@ -39,6 +39,12 @@ The CLI writes the provider, tests, manifest, plugin Protobuf source and Buf loc
 
 Extensions add application-facing actions. Deployment providers implement the separate [Provider SDK](https://github.com/cloud-plugin/sdk) contract for workload lifecycle. Browse standalone plugins in the [Cloud Plugin catalog](https://github.com/cloud-plugin).
 
+## CLI and provider contracts
+
+Standard CLI commands are generated from the public Core contract. A provider implements its private service behind Core. The same public command and SDK work with any installed backend that satisfies the contract.
+
+Project Status exercises an additional extension RPC through Core over gRPC. Its integration test uses the release manifest and descriptor to verify that Core enforces project access and the exact release pin. Native command discovery for extension-specific features is planned.
+
 ## Published Protobuf modules
 
 | Module | Contract |
@@ -51,8 +57,12 @@ Extensions add application-facing actions. Deployment providers implement the se
 | [Control](https://buf.build/spitzli/control) | Plugin installation, configuration and action contract |
 | [Events](https://buf.build/spitzli/events) | Event envelope and subscriber contract |
 
-Core has locally qualified a RabbitMQ publication path for app provisioning
-events. Automatic dispatch to declarative plugin subscriptions is a separate
-implementation. Provider and control modules describe protocol contracts for
-approved installations. The public Cloud API is documented in the
-[API reference](/api-reference).
+Provider and control modules describe protocol contracts for approved installations. The public Cloud API is documented in the [API reference](/api-reference).
+
+## Subscribe to app provisioning events
+
+Implement `EventConsumer.Deliver` from the Events module to receive `AppProvisioned`. The installation operator configures a private gRPC consumer endpoint and grants an exact plugin release access to events from a specific project.
+
+Core records a delivery for each matching subscription when the provisioning event commits. Delivery is at least once. Persist the supplied delivery ID before acknowledging so a retry can reuse the previous outcome without applying the effect twice. Core retains terminal outcomes when the consumer rejects an event or runs out of attempts.
+
+The dispatcher and the external event relay run independently. The relay can publish to PostgreSQL or RabbitMQ. Local tests cover dispatch across two workers, retry, revocation and project and release boundaries. See the [Core operator instructions](https://github.com/spitzli/cloud/blob/feat/refactor/providers/postgres/README.md#deliver-core-events-to-plugins) for provisioning the dispatcher and subscriptions.

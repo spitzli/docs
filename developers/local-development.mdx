@@ -9,15 +9,43 @@ Set up the [local checkout](/quickstart) before running tests. The Rust workspac
 | Command | What it exercises |
 | --- | --- |
 | `just check` | Contracts, documentation checks and workspace checks |
-| `just test-api` | Connect and gRPC-Web in Chromium, REST, native gRPC, WebSocket, MCP and PostgreSQL behavior |
+| `just test-api` | Connect and gRPC-Web in Chromium, REST, native gRPC, the Rust CLI, WebSocket, MCP and PostgreSQL behavior |
 | `just test-demo-ui` | Browser demo with disposable resources |
 | `just test-zitadel` | Local OIDC, account onboarding and MCP authorization |
 | `just test-kubernetes` | Local reconciliation against a Minikube cluster |
 | `just test-docker` | Lifecycle and workload logs against Docker |
 | `just test-config` | Managed settings, Staff onboarding and typed extension configuration |
 | `just test-extension` | Provider approval, live grants and all extension transports |
+| `just test-database-queue` | Durable PostgreSQL publication and project-scoped plugin delivery with two dispatchers |
 | `just test-rabbitmq` | Plugin event outbox and publication to a real local RabbitMQ quorum queue |
 | `just buf-public-check` | Lint and build the public Buf schema modules |
 | `just bundle` | Generated API contracts and SDK artifacts |
 
 Run browser-backed tests after `bunx --no-install playwright install --only-shell chromium`. The Kubernetes recipe needs Minikube and Docker and starts a dedicated `spitzli-dev` profile.
+
+## Use the Rust CLI
+
+Build the CLI from the Core checkout.
+
+```sh
+cargo build --locked -p spitzli-cli
+target/debug/spitzli --help
+target/debug/spitzli completions bash > spitzli.bash
+```
+
+The CLI manages apps, builds and operations through native gRPC. For browser sign-in, register a native public client with your identity provider. Point `--endpoint` at Core's gRPC listener and run `spitzli auth login`. For CI, configure a product access token in a private file and pass `--token-file`. See the [CLI guide](https://github.com/spitzli/cloud/blob/feat/refactor/apps/cli/README.md) for flags and examples.
+
+## Build a distribution
+
+From the Core checkout, initialize its submodules before building. Use the example spec to select adapters and inspect the resulting process roles.
+
+```sh
+git submodule update --init --recursive
+bun tools/distribution.ts plan distribution.example.yml
+bun tools/distribution.ts build distribution.example.yml target/my-distribution
+(cd target/my-distribution && sha256sum -c SHA256SUMS)
+```
+
+The CLI builds from the checked-out Git commit and its pinned submodules. The bundle contains the selected binaries, a Core configuration template, process commands, a dependency inventory, a Cargo lockfile and checksums. Set `revision` in the spec to require a specific Core commit.
+
+Kubernetes can run embedded or as a separate provider. Docker runs as a separate provider. An external hosting provider can also be selected. To include App Domains, select hosting with the `domain_routes` capability. The local Minikube check used the generated debug binary with embedded Kubernetes and verified HTTPS, worker restart and hostname reassignment. See the [Core distribution instructions](https://github.com/spitzli/cloud/blob/feat/refactor/README.md#build-a-distribution) for process configuration.
