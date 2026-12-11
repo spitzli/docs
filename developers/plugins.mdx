@@ -56,6 +56,21 @@ The plugin host provides the approved project context over the UI bridge.
 The sandbox blocks direct network access. Backend plugins can also declare
 project tools and operator settings through the plugin manifest.
 
+## Cache reconstructible results
+
+The [Rust plugin host](https://github.com/spitzli/cloud/tree/feat/refactor/crates/plugin-host#plugin-cache)
+provides a `PluginCache` handle with installation and project scopes. Use a
+private memory cache for a single plugin process, or configure a separate
+Dragonfly cache for shared results across replicas. Use the project authorized
+for the RPC when selecting a scope. Include the relevant version in keys for
+results that depend on plugin settings or a resource revision.
+
+Standalone plugin processes receive their own backend credentials. If
+installations share a Dragonfly backend, restrict each account to that
+installation's key prefix and required commands. Core's identity cache uses
+separate credentials and an integrity key. Keep permissions, billing state,
+idempotency records and one-time tokens in durable storage.
+
 ## CLI and provider contracts
 
 Standard CLI commands are generated from the public Core contract. A provider implements its private service behind Core. The same public command and SDK work with any installed backend that satisfies the contract.
