@@ -16,6 +16,7 @@ Set up the [local checkout](/quickstart) before running tests. The Rust workspac
 | `just test-docker` | Lifecycle and workload logs against Docker |
 | `just test-config` | Managed settings, Staff onboarding and typed extension configuration |
 | `just test-extension` | Provider approval, live grants and all extension transports |
+| `just test-file-storage` | Proxy file transfers over MinIO and OpenSSH with the CLI, two Core replicas and PostgreSQL cleanup |
 | `just test-database-queue` | Durable PostgreSQL publication and project-scoped plugin delivery with two dispatchers |
 | `just test-rabbitmq` | Plugin event outbox and publication to a real local RabbitMQ quorum queue |
 | `just buf-public-check` | Lint and build the public Buf schema modules |
@@ -33,7 +34,7 @@ target/debug/spitzli --help
 target/debug/spitzli completions bash > spitzli.bash
 ```
 
-The CLI manages apps, builds and operations through native gRPC. Run `spitzli login` for the hosted browser sign-in. Use `spitzli auth list` to view saved accounts and `spitzli config set account EMAIL` to select one. Configure an approved Core gRPC endpoint when connecting to a deployed Core. For a self-hosted issuer, register a native public client and pass the issuer, client ID and Core endpoint to `spitzli auth login`. For CI, pass a scoped product token in a private file with `--token-file`. See the [CLI guide](https://github.com/spitzli/cloud/blob/feat/refactor/apps/cli/README.md) for flags and examples.
+The CLI manages apps, builds and operations through native gRPC. Run `spitzli login` for the hosted browser sign-in. Use `spitzli auth list` to view saved accounts and `spitzli config set account EMAIL` to select one. Configure an approved Core gRPC endpoint when connecting to a deployed Core. For a self-hosted issuer, register a native public client and pass the issuer, client ID and Core endpoint to `spitzli auth login`. For CI, pass a scoped product token in a private file with `--token-file`. Workspace file commands use the account HTTP API. See [File storage](/guides/storage). See the [CLI guide](https://github.com/spitzli/cloud/blob/feat/refactor/apps/cli/README.md) for flags and examples.
 
 ## Build a distribution
 

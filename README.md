@@ -1,6 +1,6 @@
 # Spitzli Cloud documentation
 
-This repository publishes [docs.spitzli.cloud](https://docs.spitzli.cloud) from `main` through Mintlify. The Greenfield implementation on [spitzli/cloud](https://github.com/spitzli/cloud/tree/feat/refactor) is the source for capability and contract claims. This edition uses the [reviewed Core revision](https://github.com/spitzli/cloud/tree/0c044cf9bbba250f55e2a81f1392901e9f4b35d0).
+This repository publishes [docs.spitzli.cloud](https://docs.spitzli.cloud) from `main` through Mintlify. The Greenfield implementation on [spitzli/cloud](https://github.com/spitzli/cloud/tree/feat/refactor) is the source for capability and contract claims. The generated API reference is imported from the reviewed Core commit using the manifest checks below.
 
 ## Validate locally
 
@@ -25,3 +25,11 @@ The importer verifies the generated source manifest's SHA-256 checksums and copi
 ## Publish
 
 Mintlify reads `docs.json` from the root of `spitzli/docs:main`. After a push, verify the live home, guides and native REST reference.
+
+
+## Licensing
+
+The docs site retains its [MIT license](LICENSE) and Mintlify attribution.
+Generated Cloud API references under `openapi/` and
+`api-reference/{asyncapi,mcp}.json` follow the Core contract's
+[Apache-2.0 license](LICENSES/Apache-2.0.txt).

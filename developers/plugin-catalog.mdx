@@ -1,0 +1,47 @@
+---
+title: "Plugin catalog"
+description: "Find Greenfield provider source, reusable examples, and earlier plugin exports."
+---
+
+The [Cloud Plugin organization](https://github.com/cloud-plugin) hosts provider
+source, SDK snapshots and examples. The checked source revisions below are
+build and compatibility evidence for local development. Hosted availability
+depends on the Core deployment, the exact approved plugin and its grants.
+
+## Greenfield sources
+
+| Repository | Checked source and scope |
+| --- | --- |
+| [App Domains](https://github.com/cloud-plugin/app-domains/tree/e1440360cf848560ad17423589b496000fce4642) | Core pins this source as a submodule. Its crate uses the Core domain and storage interfaces inside the workspace. |
+| [BuildKit](https://github.com/cloud-plugin/buildkit/tree/1b740ffb64) | The standalone builder passes a locked Rust build check. |
+| [Docker](https://github.com/cloud-plugin/docker/tree/cf3e44fad2) | The standalone container provider passes a locked Rust build check. |
+| [Kubernetes](https://github.com/cloud-plugin/kubernetes/tree/9b7a1e809e) | The standalone container provider passes a locked Rust build check. |
+| [RabbitMQ](https://github.com/cloud-plugin/rabbitmq/tree/4b7b98be9f) | The queue provider passes a locked Rust build check. |
+| [Zitadel](https://github.com/cloud-plugin/zitadel/tree/469f6efd38) | The identity provider passes a locked Rust build check. Its hosted profile requires its own scopes and staging acceptance. |
+| [Project Status](https://github.com/cloud-plugin/project-status/tree/91f0933506) | The example builds and its descriptor is accepted by Core's validator. |
+| [Template](https://github.com/cloud-plugin/template/tree/7bf0eb0eb3) | Includes the scaffolder and a descriptor that Core accepts. Start here for a new Greenfield extension. |
+| [Provider SDK](https://github.com/cloud-plugin/sdk/tree/11ebc7cd37) | The standalone snapshot builds. The [Core source](https://github.com/spitzli/cloud/tree/feat/refactor/crates/provider) is the authoring source for newer provider capabilities such as durable plugin jobs. |
+| [UI library](https://github.com/cloud-plugin/ui/tree/38f88f0a58) | The standalone browser library tests pass. The [Core UI package](https://github.com/spitzli/cloud/tree/feat/refactor/packages/ui) is the source for newer Svelte components. |
+| [Release Checklist](https://github.com/cloud-plugin/release-checklist/tree/42a739203c) | The standalone browser example builds with its frozen lockfile. Core includes the newer Svelte starter. |
+
+These sources carry Apache-2.0 licenses. App Domains also links Core crates
+licensed AGPL-3.0-only in combined builds. See the [Core license map](https://github.com/spitzli/cloud/blob/feat/refactor/LICENSING.md).
+
+## Earlier plugin exports
+
+The earlier public exports build against the previous plugin SDK. Porting
+any of them to Greenfield requires an explicit contract and end-to-end
+qualification for its upstream service.
+
+- The earlier native host protocol is used by [Archives](https://github.com/cloud-plugin/archives),
+  [Echo Demo](https://github.com/cloud-plugin/echo-demo),
+  [Hosting](https://github.com/cloud-plugin/hosting),
+  [LUMASERV Compute](https://github.com/cloud-plugin/lumaserv-compute),
+  [Mail](https://github.com/cloud-plugin/mail), [Neon](https://github.com/cloud-plugin/neon),
+  [Object Storage](https://github.com/cloud-plugin/object-storage) and
+  [PostgreSQL](https://github.com/cloud-plugin/postgres).
+- Separate earlier OCI protocols are used by [GitHub Repository](https://github.com/cloud-plugin/github-repository)
+  and [Mail Relay](https://github.com/cloud-plugin/mail-relay).
+
+These exports carry AGPL-3.0 license files. For installation, configuration
+and transport details for the current host, see [Build an extension](/developers/plugins).

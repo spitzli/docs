@@ -12,6 +12,19 @@ Supply PostgreSQL connections through the per-process DSN environment variables.
 
 PostgreSQL owns managed worker concurrency and file placement after the initial YAML import. Staff can change those settings through the private wizard. Worker concurrency is read at worker startup. An approved extension's non-secret settings are stored by manifest digest and provider instance.
 
+## Provide source for the deployed build
+
+A Core distribution includes the exact source archive, pinned submodule
+revisions, Cargo build command, dependency license inventory and
+`SHA256SUMS`. Publish the matching source archive with the binary release.
+For a hosted build, set `source_offer_url` in the deployment YAML to its
+stable public HTTPS archive URL. Core serves a redirect at `GET /source`.
+Link to the source offer from the service's public entry points.
+
+Package the source and applicable notices separately for any other
+images you release, such as a custom login image or the Workbench.
+See the [component license map](https://github.com/spitzli/cloud/blob/feat/refactor/LICENSING.md).
+
 ## Choose a provider profile
 
 The reference fixture runs locally with disposable state. The Docker and Kubernetes providers exercise real workload reconciliation locally. Kubernetes routing, TLS, tenant isolation and real production build admission require qualification on the deployment that will serve users.
