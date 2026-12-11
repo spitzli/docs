@@ -39,6 +39,23 @@ The CLI writes the provider, tests, manifest, plugin Protobuf source and Buf loc
 
 Extensions add application-facing actions. Deployment providers implement the separate [Provider SDK](https://github.com/cloud-plugin/sdk) contract for workload lifecycle. Browse standalone plugins in the [Cloud Plugin catalog](https://github.com/cloud-plugin).
 
+## Scaffold a plugin page
+
+The [Svelte release checklist](https://github.com/spitzli/cloud/tree/feat/refactor/examples/ui-only-plugin)
+is a starter for a custom project tool. It uses Svelte 5, the shared
+`@spitzli/ui` package and Bun. In the Cloud checkout, run:
+
+```sh
+bun install --frozen-lockfile
+bun run --cwd examples/ui-only-plugin build
+```
+
+Register the generated manifest and digest-pinned HTML with a Console
+installation. Approve the page for the projects that should see it.
+The plugin host provides the approved project context over the UI bridge.
+The sandbox blocks direct network access. Backend plugins can also declare
+project tools and operator settings through the plugin manifest.
+
 ## CLI and provider contracts
 
 Standard CLI commands are generated from the public Core contract. A provider implements its private service behind Core. The same public command and SDK work with any installed backend that satisfies the contract.

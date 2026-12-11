@@ -14,6 +14,10 @@ operation helpers. Run `just bundle` in the [Cloud checkout](/developers/local-d
 to build `target/spitzli-cloud-contracts.tar.gz`. Extract the archive and
 install its `packages/client` package locally. The examples below use that bundle.
 
+The release workflows target npm as `@spitzli/cloud` and crates.io as
+`spitzli-cloud-sdk` and `spitzli-cli`. Until the first registry releases,
+use the bundle or build from the Cloud checkout.
+
 <Tip>
 Connect and gRPC-Web were verified in Chromium against the local Core.
 Use these examples with a Core build that exposes the relevant protocol.
