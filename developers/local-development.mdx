@@ -36,6 +36,10 @@ target/debug/spitzli completions bash > spitzli.bash
 
 The CLI manages apps, builds and operations through native gRPC. Run `spitzli login` for the hosted browser sign-in. Use `spitzli auth list` to view saved accounts and `spitzli config set account EMAIL` to select one. Configure an approved Core gRPC endpoint when connecting to a deployed Core. For a self-hosted issuer, register a native public client and pass the issuer, client ID and Core endpoint to `spitzli auth login`. For CI, pass a scoped product token in a private file with `--token-file`. Workspace file commands use the account HTTP API. See [File storage](/guides/storage). See the [CLI guide](https://github.com/spitzli/cloud/blob/feat/refactor/apps/cli/README.md) for flags and examples.
 
+Keep native gRPC enabled for the CLI's app, build and operation commands.
+`CLOUD_GRPC_DISABLED=1` disables native gRPC for the API listener and any
+dedicated gRPC listener. Workspace file commands use the account HTTP API.
+
 ## Build a distribution
 
 From the Core checkout, initialize its submodules before building. Use the example spec to select adapters and inspect the resulting process roles.
