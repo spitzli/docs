@@ -12,7 +12,7 @@ depends on the Core deployment, the exact approved plugin and its grants.
 
 | Repository | Checked source and scope |
 | --- | --- |
-| [App Domains](https://github.com/cloud-plugin/app-domains/tree/e1440360cf848560ad17423589b496000fce4642) | Core pins this source as a submodule. Its crate uses the Core domain and storage interfaces inside the workspace. |
+| [App Domains](https://github.com/cloud-plugin/app-domains/tree/e1440360cf848560ad17423589b496000fce4642) | The distribution builder fetches this exact repository revision. Its crate uses the Core domain and storage interfaces in the composed build. |
 | [BuildKit](https://github.com/cloud-plugin/buildkit/tree/1b740ffb64) | The standalone builder passes a locked Rust build check. |
 | [Docker](https://github.com/cloud-plugin/docker/tree/cf3e44fad2) | The standalone container provider passes a locked Rust build check. |
 | [Kubernetes](https://github.com/cloud-plugin/kubernetes/tree/9b7a1e809e) | The standalone container provider passes a locked Rust build check. |

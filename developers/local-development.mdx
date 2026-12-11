@@ -42,15 +42,15 @@ dedicated gRPC listener. Workspace file commands use the account HTTP API.
 
 ## Build a distribution
 
-From the Core checkout, initialize its submodules before building. Use the example spec to select adapters and inspect the resulting process roles.
+The builder fetches the provider repositories pinned in the Core source lock. Use the example spec to select adapters and inspect the resulting process roles. In a fresh checkout, run `just plugin-sources` before invoking Cargo directly.
 
 ```sh
-git submodule update --init --recursive
+just plugin-sources
 bun tools/distribution.ts plan distribution.example.yml
 bun tools/distribution.ts build distribution.example.yml target/my-distribution
 (cd target/my-distribution && sha256sum -c SHA256SUMS)
 ```
 
-The CLI builds from the checked-out Git commit and its pinned submodules. The bundle contains the selected binaries, a Core configuration template, process commands, a dependency inventory, a Cargo lockfile and checksums. Set `revision` in the spec to require a specific Core commit.
+The CLI builds from the checked-out Git commit and the plugin repositories pinned in `plugins.lock.json`. The bundle contains the selected binaries, a Core configuration template, process commands, a dependency inventory, a Cargo lockfile and checksums. Set `revision` in the spec to require a specific Core commit.
 
 Kubernetes can run embedded or as a separate provider. Docker runs as a separate provider. An external hosting provider can also be selected. To include App Domains, select hosting with the `domain_routes` capability. The local Minikube check used the generated debug binary with embedded Kubernetes and verified HTTPS, worker restart and hostname reassignment. See the [Core distribution instructions](https://github.com/spitzli/cloud/blob/feat/refactor/README.md#build-a-distribution) for process configuration.

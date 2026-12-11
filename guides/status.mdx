@@ -19,7 +19,7 @@ Deployment availability depends on the installation. The public documentation de
 | Plugin secrets | Registered backend services can use installation-scoped file secrets supplied by their operator. The host qualifies access, rotation and removal locally. |
 | UI-only plugins | A deployment-approved UI-only plugin runs locally in an isolated frame, with project access checked before mounting and before releasing context. |
 | Plugin events | Core durably dispatches `AppProvisioned` to approved project subscribers and records failed deliveries. Local tests cover two dispatchers, retries and revocation. External relay publication supports PostgreSQL and [RabbitMQ](https://github.com/cloud-plugin/rabbitmq). Rust plugins can persist authorized deliveries to job queues in their own PostgreSQL databases. |
-| Distributions | The CLI builds pinned bundles from the available adapters. Embedded Kubernetes with App Domains is locally verified. Bundles include their source revision, submodule source, dependency licenses and checksums. See [local development](/developers/local-development#build-a-distribution). |
+| Distributions | The CLI builds pinned bundles from the available adapters. Embedded Kubernetes with App Domains is locally verified. Bundles include their source revision, pinned plugin sources, dependency licenses and checksums. See [local development](/developers/local-development#build-a-distribution). |
 | Mail | There is no Mail product, SMTP service, mailbox feature or Mail API. Account verification email belongs to the identity provider. |
 | Support | Chatwoot is the selected optional provider. The Core integration and public support entry are pending. |
 

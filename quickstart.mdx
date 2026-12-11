@@ -9,8 +9,9 @@ Use a Linux machine with Docker, the [pinned Rust toolchain](https://github.com/
 <Steps>
   <Step title="Check out the current Core">
     ```sh
-    git clone --recurse-submodules --branch feat/refactor https://github.com/spitzli/cloud.git
+    git clone --branch feat/refactor https://github.com/spitzli/cloud.git
     cd cloud
+    just plugin-sources
     bun install --frozen-lockfile
     ```
   </Step>
