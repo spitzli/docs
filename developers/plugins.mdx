@@ -37,7 +37,15 @@ The CLI writes the provider, tests, manifest, plugin Protobuf source and Buf loc
   </Step>
 </Steps>
 
-Extensions add application-facing actions. Deployment providers implement the separate [Provider SDK](https://github.com/cloud-plugin/sdk) contract for workload lifecycle. Browse standalone plugins in the [Cloud Plugin catalog](https://github.com/cloud-plugin).
+Extensions add application-facing actions. Deployment providers implement the separate [Provider SDK](https://github.com/cloud-plugin/sdk) contract for workload lifecycle. Standalone source repositories and examples are available in the [Cloud Plugin GitHub organization](https://github.com/cloud-plugin).
+
+## Discover releases in Cloud Plugins
+
+[Cloud Plugins](https://plugins.spitzli.cloud/) is the public catalog for discovering extension and provider releases. The catalog is currently empty. Public submissions and plugin requests are disabled.
+
+The registry validates release manifests against the schema for their declared kind and requires operator approval before listing. An isolated fixture verified that valid manifests are accepted, invalid manifests are rejected, and signed release metadata covers the manifest and asset digests. The registry publishes its [Ed25519 verification key set](https://plugins.spitzli.cloud/.well-known/registry-key.json).
+
+Core manages installation and permissions separately. For Core distributions, `plugins.lock.json` pins plugin repositories to exact commits. Automatic import from Cloud Plugins is not available. The OCI registry at `registry.spitzli.cloud` is a separate service for container images.
 
 ## Published Protobuf modules
 
