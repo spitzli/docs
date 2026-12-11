@@ -58,11 +58,12 @@ project tools and operator settings through the plugin manifest.
 
 ## Cache reconstructible results
 
-The [Rust plugin host](https://github.com/spitzli/cloud/tree/feat/refactor/crates/plugin-host#plugin-cache)
-provides a `PluginCache` handle with installation and project scopes. Use a
-private memory cache for a single plugin process, or configure a separate
-Dragonfly cache for shared results across replicas. Use the project authorized
-for the RPC when selecting a scope. Include the relevant version in keys for
+Plugin handlers use the same `cache::Cache` trait as Core. The
+[Rust plugin host](https://github.com/spitzli/cloud/tree/feat/refactor/crates/plugin-host#plugin-cache)
+binds the installation or authorized project scope and supplies the cache
+to the handler. Use a private memory cache for a single plugin process, or
+configure a separate Dragonfly cache for shared results across replicas.
+Include the relevant version in keys for
 results that depend on plugin settings or a resource revision.
 
 Standalone plugin processes receive their own backend credentials. If
