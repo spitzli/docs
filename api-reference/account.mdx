@@ -48,3 +48,66 @@ The five app permissions are `apps.read`, `apps.create`, `apps.update`, `apps.de
 | `PUT /v1/account/workspaces/{workspace}/members/{principal}/role` | Assign a role to an active member. Include `roleRevision` for a custom role. |
 
 A role assignment can promote an active member to Owner. Invitations cannot assign Owner directly. Core requires at least one Owner to remain. Updating a custom role invalidates invitations pinned to its previous revision.
+
+## Resource IAM policies
+
+This section describes the locally validated Greenfield account contract.
+Hosted availability follows the Core release.
+
+An owner can set policies on an organization, workspace, or project. An
+organization's bindings apply to its workspaces and projects. A direct
+project grant gives access to that project’s app operations. Projects with
+explicit policy-based access appear in the account's IAM project list.
+
+Use `organizations`, `workspaces`, or `projects` for `{scope}`.
+
+| Request | Purpose |
+| --- | --- |
+| `GET /v1/account/{scope}/{resource}/iam-policy` | Read the direct Allow policy and its ETag. |
+| `PUT /v1/account/{scope}/{resource}/iam-policy` | Replace the direct Allow policy with `etag` and `bindings`. |
+| `GET/PUT /v1/account/{scope}/{resource}/iam-deny-policy` | Read or replace the separate Deny policy. |
+| `GET /v1/account/{scope}/{resource}/iam-inherited-policies` | Read inherited policies from ancestors the caller can administer. |
+| `GET /v1/account/{scope}/{resource}/iam-options` | Query roles grantable at this scope and permissions that support Deny. |
+| `GET /v1/account/iam-projects` | List policy-granted projects readable by the current account. Use `after` to paginate. |
+| `POST /v1/account/projects/{project}/test-iam-permissions` | Return the effective subset of `permissions` for the current account. |
+| `POST /v1/account/projects/{project}/explain-iam-access` | Test the same permissions with per-permission decision reasons. |
+
+For a replacement, copy the ETag returned in the GET body. A stale write
+returns HTTP 409. Fetch the current policy and merge your intended change.
+
+```json
+{
+  "etag": "projects-123-allow-2",
+  "bindings": [
+    {
+      "principal": "456",
+      "grant": "project.deployer",
+      "expiresAt": 1798848000,
+      "tag": { "key": "environment", "value": "staging" }
+    }
+  ]
+}
+```
+
+An Allow grant identifies a role. A Deny grant identifies one of the
+catalog's app permissions and takes precedence over direct and inherited
+Allow. Allow bindings support an optional Unix expiration in seconds.
+Both effects support an optional project tag condition. With a missing tag,
+a conditional Allow does not apply and a conditional Deny applies.
+Use `GET/PUT /v1/account/projects/{project}/iam-tags` to read or replace
+authorization tags with `etag` and a JSON `tags` map. Tag writes require
+ownership authority.
+
+### Groups and custom roles
+
+- Create or list groups with `POST/GET /v1/account/organizations/{org}/iam-groups`.
+  Creation takes a `name`. Membership replacement uses
+  `PUT /v1/account/organizations/{org}/iam-groups/{group}` with the group's
+  `etag` and a `members` array of principal IDs. Use the group ID as a binding's
+  `principal` within the same organization.
+- List or create custom roles with
+  `GET/POST /v1/account/{scope}/{resource}/iam-roles`. Creation takes
+  `title` and `permissions`. Replace a role with
+  `PUT /v1/account/{scope}/{resource}/iam-roles/{role}` and the current
+  `revision`. Send `disabled: true` and an empty permission list to disable it.
+  A scoped role can only be bound at its defining scope and valid descendants.
