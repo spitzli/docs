@@ -78,6 +78,12 @@ Standard CLI commands are generated from the public Core contract. A provider im
 
 Project Status exercises an additional extension RPC through Core over gRPC. Its integration test uses the release manifest and descriptor to verify that Core enforces project access and the exact release pin. Native command discovery for extension-specific features is planned.
 
+## Native infrastructure providers
+
+The development contracts include three independently versioned capabilities. The `vm` capability reconciles a virtual machine, `cluster` reconciles a managed registration and its Fleet target, and `dns` reconciles an installation-owned address record. Each runs behind a private gRPC listener and accepts a request correlation ID.
+
+A native provider can also supply an Operator HTTP surface. The shared PluginServer mounts these routes under `/v1/operator` with a separate transport credential. A staff UI still needs to authorize each action before it calls a provider. The current pilot qualifies a read-only status endpoint. The three Protobuf modules follow the next Core contract publication.
+
 ## Published Protobuf modules
 
 | Module | Contract |
