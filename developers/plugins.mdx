@@ -30,7 +30,7 @@ The CLI writes the provider, tests, manifest, plugin Protobuf source and Buf loc
     Implement the RPC and package the descriptor and manifest with the provider. The current profile connects to an operator-configured loopback endpoint using a private credential.
   </Step>
   <Step title="Approve and grant the extension">
-    Core requires an approved manifest, an active provider instance and an explicit project grant for the extension action. MCP also requires the action scope in the token.
+    Core requires an approved manifest, an active provider instance and access to the extension's declared project permission. Use a direct grant or enable the action for project IAM so a project owner can grant it through a custom role. MCP also requires the action scope in the token.
   </Step>
   <Step title="Exercise all supported transports">
     Use `just test-plugin DIR PROVIDER` in the Cloud checkout with your plugin checkout and compiled provider executable. The harness validates the descriptor, configures the extension and checks allowed and denied calls. Use [Project Status](/developers/project-status) for the four-transport fixture.
@@ -38,6 +38,50 @@ The CLI writes the provider, tests, manifest, plugin Protobuf source and Buf loc
 </Steps>
 
 Extensions add application-facing actions. Deployment providers implement the separate [Provider SDK](https://github.com/cloud-plugin/sdk) contract for workload lifecycle. Use the [Plugin catalog](/developers/plugin-catalog) to select a checked source revision and see its host contract.
+
+## Extension permissions in project IAM
+
+The extension manifest's namespaced `permission` identifies the action that
+Core checks. Installing the approved manifest registers it in the Core
+PostgreSQL database. The installation operator can make the permission
+selectable in a project's custom roles.
+
+```sh
+server --config cloud.yml extension --namespace example.projectstatus.v1 enable-iam "$PROJECT_ID"
+```
+
+Project owners can then add the permission to a custom role and bind that role
+to a principal under the project's Allow policy. The project options endpoint
+returns the eligible IDs in `grantablePermissions`. The Org Portal uses the
+same list. Effective Deny policies and credential scopes apply to both direct
+grants and role-based grants. Approved versions and enabled providers remain
+part of the extension execution check.
+
+Use `disable-iam PROJECT_ID` to remove the permission from the project's
+custom roles. Core advances the affected role revisions. Enabling the
+permission again lets the owner add it back. Existing direct grants are
+managed separately with the operator's `grant` and `revoke` commands.
+
+## Plugin database provisioning
+
+Point Core's operator configuration at a local PostgreSQL URL for a dedicated
+plugin database using `plugin_database.admin_dsn_file`. The operator login
+creates a missing database through PostgreSQL's maintenance database.
+Set `plugin_database.credentials_directory` to a private directory.
+When configured, extension installation provisions a separate schema and
+two logins for the installation. Use
+`server --config cloud.yml plugin-database sync` to reconcile configured
+installations, or `plugin-database provision INSTALLATION` for one installation.
+
+The migration login owns that installation's schema. The runtime login can
+read and write its tables and use its sequences. Mount the generated
+`runtime.dsn` only into the plugin runtime. Use the separate
+`migration.dsn` for plugin-owned migrations. Keep the operator DSN and
+private provisioning state with deployment credentials.
+
+Set `database_jobs: true` on an extension or pass `--jobs` during individual
+provisioning to apply the built-in job schema. Provisioning can be retried
+with the same installation name and keeps its working credentials.
 
 ## Scaffold a plugin page
 
@@ -106,7 +150,7 @@ The handler resolves aliases on the authenticated server side. To rotate a
 secret, replace its mounted file atomically at the same path.
 
 For durable background work, enable the provider crate's `plugin-jobs`
-feature and apply its schema to the installation's private PostgreSQL database.
+feature and enable the built-in migration for the installation's private PostgreSQL schema.
 An event consumer can persist an authorized Core delivery using `accept_event`
 before acknowledging. Workers claim and finish jobs under leases. Use each
 job's project and ID to deduplicate external effects on retry.
