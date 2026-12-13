@@ -12,6 +12,18 @@ Supply PostgreSQL connections through the per-process DSN environment variables.
 
 PostgreSQL owns managed worker concurrency and file placement after the initial YAML import. Staff can change those settings through the private wizard. Worker concurrency is read at worker startup. An approved extension's non-secret settings are stored by manifest digest and provider instance.
 
+## Require organization-owned workspaces
+
+Set the following option in the Core configuration to run an organization-only installation.
+
+```yaml
+organization_only: true
+```
+
+Apply Core migration 47 with `server migrate` before starting the API. Enable the policy on a fresh database or after assigning all existing workspaces to organizations. When the policy is enabled, organization workspaces and projects remain available. Personal-workspace registration, creation, and transfers to personal accounts are disabled.
+
+The policy persists in PostgreSQL and rejects writes that would assign a workspace to an individual account. Set the same value on all API replicas before restarting them. A configuration that disagrees with the stored policy fails at startup. Changing an existing policy requires a planned database administration operation. Use a dedicated product portal for organization-only onboarding. The standard Console login currently expects personal-workspace bootstrap.
+
 ## Provide source for the deployed build
 
 A Core distribution includes the exact source archive, pinned plugin
