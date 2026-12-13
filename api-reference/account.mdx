@@ -6,6 +6,36 @@ description: "Bootstrap a personal workspace, redeem invitations and manage work
 
 Use the [account credential](/developers/authentication). These REST routes are separate from the generated app and operation contract.
 
+## Native IAM RPCs
+
+Use `spitzli.iam.v1.Iam` with gRPC, Connect or gRPC-Web and an account access
+token. The TypeScript Connect and native Node clients expose `iam`. The Rust
+SDK exposes the generated IAM client, and `spitzli iam` uses that native gRPC
+service. The IAM RPCs use the same authorization and storage transactions as
+the account HTTP adapters. They can run with product REST disabled.
+
+`GetIamPolicy` and `SetIamPolicy` pick Allow or Deny via their `effect`.
+`SetIamPolicy` and other revision-based writes report `ABORTED` on a stale
+revision. HTTP policy updates report HTTP 409.
+
+The native API also exposes scoped delegation and service-account
+impersonation:
+
+- `SetProjectPolicyDelegate` authorizes an active workspace member to grant
+  only Project Reader or Project Deployer on a single project, to another
+  active member and within the delegation's expiry. The delegate reads and
+  changes only their own grants via `GetDelegatedProjectPolicy` and
+  `ChangeDelegatedProjectBinding`. Revocation removes their grants.
+- `SetServiceAccountImpersonator` authorizes a human account to mint an access
+  credential for one service account and project. `GenerateServiceAccountAccessToken`
+  requires workload exchange, audience `spitzli.workload.apps`, scope
+  `apps.read`, and the service account's current app read permission.
+  The credential expires within two minutes. Use it with
+  `ListServiceAccountApps` or the workload app-list HTTP route. Core checks
+  the impersonation grant, the service account's status and live IAM on
+  every read. Disabling the grant invalidates its outstanding credentials.
+
+
 ## Onboarding and listings
 
 | Request | Purpose |
@@ -89,9 +119,10 @@ returns HTTP 409. Fetch the current policy and merge your intended change.
 }
 ```
 
-An Allow grant identifies a role. A Deny grant identifies one of the
-catalog's app permissions and takes precedence over direct and inherited
-Allow. Allow bindings support an optional Unix expiration in seconds.
+An Allow grant identifies a role. A Deny grant identifies an app or log
+permission from the catalog. At project scope, it can also identify an
+extension action granted in that project. A matching Deny takes precedence
+over direct and inherited Allow. Allow bindings support an optional Unix expiration in seconds.
 Both effects support an optional project tag condition. With a missing tag,
 a conditional Allow does not apply and a conditional Deny applies.
 Use `GET/PUT /v1/account/projects/{project}/iam-tags` to read or replace
