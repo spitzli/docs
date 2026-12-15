@@ -38,6 +38,13 @@ declaration or `saas: false` rejects the SaaS configuration. The installation
 also checks its configured identity plugins and read extensions. Review
 tenant isolation and permissions separately for each provider.
 
+Operators can upload a bundle or reuse a stored digest, select a runner and
+plugins, then activate the resulting version. PostgreSQL keeps each version
+with its artifact. Changing the active version affects new orders. Jobs
+already accepted keep their original plan. A previous version can be
+reactivated. Disabling provisioning keeps organization creation available.
+Runner credentials and local paths stay in the deployment configuration.
+
 The [reference adapter](https://github.com/spitzli/cloud/tree/feat/refactor/examples/saas)
 includes Helm, Docker Compose and OpenTofu execution paths. The local
 deployment smoke test covers Compose. Hosted availability depends on the
