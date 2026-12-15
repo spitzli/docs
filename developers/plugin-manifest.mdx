@@ -17,6 +17,7 @@ The checked-in [Project Status manifest](https://github.com/spitzli/cloud/blob/f
 | `permission` | Namespaced permission ending in `.read`. |
 | `rest` | GET route under `/v1/projects/{project_id}/extensions/{namespace}/`. The path supplies the project ID. |
 | `websocket` and `mcp` | Namespaced operation and tool names. Each receives the project under `{"project":{"value":"PROJECT_ID"}}`. |
+| `saas` | Set to `true` for [SaaS installations](/developers/self-hosting). Omission or `false` disables eligibility. |
 | `private` | When true, callers without access receive the normal unknown-route or unknown-tool response. |
 | `configuration` and `ui` | Optional typed settings and approved labels for [declarative UI slots](/developers/plugin-configuration). |
 

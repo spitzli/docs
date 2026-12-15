@@ -24,6 +24,25 @@ Apply Core migration 47 with `server migrate` before starting the API. Enable th
 
 The policy persists in PostgreSQL and rejects writes that would assign a workspace to an individual account. Set the same value on all API replicas before restarting them. A configuration that disagrees with the stored policy fails at startup. Changing an existing policy requires a planned database administration operation. Use a dedicated product portal for organization-only onboarding. The standard Console login currently expects personal-workspace bootstrap.
 
+## Provision a SaaS tenant
+
+A dedicated portal can enable SaaS provisioning for new organizations.
+Core records the organization and its provisioning job together. The
+operator chooses a Helm package, Compose file or infrastructure-as-code
+bundle and pins the exact artifact and plugin manifests. The SaaS worker
+hands the bundle to a local deployment service. Repeating the same order
+returns the current provisioning state for the original organization.
+
+Declare `saas: true` in each selected tenant plugin manifest. A missing
+declaration or `saas: false` rejects the SaaS configuration. The installation
+also checks its configured identity plugins and read extensions. Review
+tenant isolation and permissions separately for each provider.
+
+The [reference adapter](https://github.com/spitzli/cloud/tree/feat/refactor/examples/saas)
+includes Helm, Docker Compose and OpenTofu execution paths. The local
+deployment smoke test covers Compose. Hosted availability depends on the
+operator's configured engine, infrastructure and isolation policy.
+
 ## Provide source for the deployed build
 
 A Core distribution includes the exact source archive, pinned plugin
