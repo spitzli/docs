@@ -21,7 +21,9 @@ different context from code built into the host.
 ## Build an isolated project page
 
 Start with [Release Checklist](/plugins/release-checklist) in the Cloud
-checkout. This sample uses Svelte 5 and the shared UI components.
+checkout. This sample uses SvelteKit, Svelte 5 and the shared UI components.
+Bun runs development and production builds. To work outside Core, follow
+the [standalone CLI guide](/developers/cli#create-and-test-a-standalone-page).
 
 ```bash
 bun install --frozen-lockfile --ignore-scripts
@@ -96,6 +98,14 @@ a later denial from the server even when both were true at render time.
 Keep IDs as strings. Supply translated labels using the host locale and
 leave names and customer-entered values unchanged. The defaults are
 English and the system theme.
+
+## Navigation and permissions
+
+Use the approved page slot for your audience. The host groups plugin links
+in the sidebar and remembers the expanded groups across reloads. Operator
+navigation follows the current staff permissions. Organization billing
+links appear only after the host checks ownership for that organization.
+Always enforce authorization again when processing the request.
 
 ## Test before submitting
 

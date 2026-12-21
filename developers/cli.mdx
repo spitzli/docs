@@ -78,6 +78,25 @@ A private Unix socket identifies the running instance. Set
 when working on two independent environments. Foreground sessions use
 Ctrl+C. Stopping a background sandbox leaves those sessions running.
 
+## Troubleshoot a local 403
+
+Run `spitzli sandbox status` and open the exact workbench URL printed by
+the CLI. Keep the host as `127.0.0.1` and use the reported port. An older
+background process can keep serving an earlier build after an upgrade.
+
+To restart that process with the current CLI, save any fixture data you
+need first. Restarting clears the in-memory state.
+
+```bash
+spitzli sandbox stop
+spitzli sandbox start --all --ui --port 4401 --ui-port 5173
+```
+
+The HTTP workbench ignores cookies from other loopback applications.
+Leave out Authorization headers. For a separate frontend, use the exact
+origin configured with `--origin`. Open the workbench directly for local
+actions and scenario resets.
+
 ## Try a generated SDK
 
 ```bash

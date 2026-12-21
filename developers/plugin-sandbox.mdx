@@ -37,7 +37,9 @@ omit `--port 4400` and use the printed origin instead.
 <Warning>
 Use synthetic values only. Anyone with access to the local process can interact
 with its fixtures. Do not expose the listeners through a public tunnel or send
-cookies, authorization headers, private keys or real customer records.
+authorization headers, private keys or real customer records. Browsers can
+send cookies set by other services on 127.0.0.1. The HTTP workbench discards
+these cookies before dispatch. Native gRPC rejects cookies.
 </Warning>
 
 ## Develop with live updates

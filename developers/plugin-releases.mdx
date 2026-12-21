@@ -43,6 +43,7 @@ bun run plugins:generate
 bun install --ignore-scripts
 bun run plugins:check
 bun run plugins:test
+bun run cli:check --all-labs
 bun run plugins:pack
 bun run plugins:release plan
 ```
@@ -52,3 +53,11 @@ version. Empty output means there is no releasable SDK change since the
 last version update. The workbench's **Release plan** shows local preparation
 for a repository revision when data is available. It cannot publish a
 package, enable a runner or change a live installation.
+
+
+The CLI check uses Playwright Chromium to open each generated SDK starter
+outside the Core checkout. It starts with a fresh development kit. The
+workbench tests exercise advertised methods with Connect-Web and Node
+gRPC. A declared method without a mock must return `UNIMPLEMENTED`.
+Check [contract coverage](/api-reference/plugin-contracts) for the available
+methods before relying on a fixture in a UI test.
