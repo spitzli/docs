@@ -1,0 +1,396 @@
+---
+title: "Plugin service index"
+description: "Find the generated browser, native Node and Rust clients and check which methods have local handlers."
+---
+
+These are development contracts. For an authorized project integration, start with [extension discovery](/api-reference/extensions). For a provider prototype, use the [local client examples](/api-reference/plugin-sdks).
+
+For a package ID such as `hetzner`, use `@spitzli/hetzner` in browser code, `@spitzli/hetzner/node` for native Node clients and `spitzli-hetzner` in Cargo. The service column names the generated descriptors. The counts cover methods with registered mock handlers. Some handlers model a subset of inputs or outcomes.
+
+Local actions and UI-only tools are listed in the [plugin catalog](/developers/plugin-catalog). They have no generated RPC unless a matching Protobuf service exists.
+
+## Plugin packages
+
+| Package ID | Services | Mock methods |
+| --- | --- | --- |
+| [`billing`](/plugins/billing) | `Billing`, `Metering`, `Entitlements`, `Invoicing` | 16 of 16 |
+| [`cloudflare`](/plugins/cloudflare) | `Dns` | 6 of 8 |
+| [`docker`](/plugins/docker) | `Container`, `WorkloadLogs` | 6 of 6 |
+| [`github-repository`](/plugins/github-repository) | `SourceControl` | 4 of 6 |
+| [`hetzner`](/plugins/hetzner) | `VirtualMachines` | 18 of 18 |
+| [`hetzner-dns`](/plugins/hetzner#hetzner-dns) | `Dns` | 6 of 8 |
+| [`hosting`](/plugins/hosting) | `Container`, `WorkloadLogs`, `DomainRoutes` | 7 of 7 |
+| [`kubernetes`](/plugins/kubernetes) | `Container`, `WorkloadLogs`, `DomainRoutes` | 7 of 7 |
+| [`lumaserv-compute`](/plugins/lumaserv-compute) | `VirtualMachines` | 1 of 18 |
+| [`mail`](/plugins/mail) | `MailDelivery` | 3 of 4 |
+| [`mail-relay`](/plugins/mail-relay) | `MailDelivery` | 3 of 4 |
+| [`neon`](/plugins/neon) | `Databases` | 4 of 6 |
+| [`object-storage`](/plugins/object-storage) | `Buckets` | 4 of 8 |
+| [`postgres`](/plugins/postgres) | `Databases` | 4 of 6 |
+| [`project-status`](/plugins/project-status) | `ProjectStatus` | 1 of 1 |
+| [`r2`](/plugins/cloudflare#r2) | `Buckets` | 4 of 8 |
+| [`rabbitmq`](/plugins/rabbitmq) | `Publisher` | 1 of 1 |
+| [`stripe`](/plugins/stripe) | `Payment`, `Billing` | 14 of 14 |
+| [`zitadel`](/plugins/zitadel) | `IdentityProvider` | 11 of 14 |
+
+## Additional contracts
+
+A service in this group can be used to develop an adapter. Inclusion here does not indicate that a specific provider is installed or available.
+
+| Package ID | Services | Mock methods |
+| --- | --- | --- |
+| `accounting` | `Accounting` | 3 of 5 |
+| `ai` | `Inference` | 2 of 5 |
+| `backup` | `Backups` | 3 of 6 |
+| `build` | `Builds` | 3 of 5 |
+| `cache` | `Cache` | 3 of 3 |
+| `certificate` | `Certificates` | 3 of 5 |
+| `container-registry` | `ContainerRegistry` | 3 of 5 |
+| `database` | `Databases` | 4 of 6 |
+| `network` | `Networks` | 3 of 7 |
+| `notification` | `Notifications` | 3 of 4 |
+| `observability` | `Observability` | 3 of 3 |
+| `plugin-control` | `PluginControl`, `PluginAction` | 1 of 6 |
+| `plugin-events` | `EventConsumer` | 1 of 1 |
+| `pubsub` | `PubSub` | 2 of 5 |
+| `rancher` | `Clusters` | 3 of 3 |
+| `registrar` | `DomainRegistrar` | 4 of 6 |
+| `secrets` | `SecretBindings` | 3 of 6 |
+| `stream` | `Streams` | 2 of 4 |
+| `support` | `Support` | 3 of 6 |
+| `tax` | `Tax` | 2 of 5 |
+
+## Local method coverage
+
+Expand a package to see which RPCs can run in the default in-memory fixture. Methods without a handler return `Unimplemented`. Check [the sandbox guide](/developers/plugin-sandbox) for prerequisites and error scenarios.
+
+<AccordionGroup>
+  <Accordion title="@spitzli/accounting">
+    **Accounting**
+
+    Available · `Inspect`, `Get`, `GetOperation`
+
+    No local handler · `Post`, `Reconcile`
+
+  </Accordion>
+  <Accordion title="@spitzli/ai">
+    **Inference**
+
+    Available · `Inspect`, `ListModels`
+
+    No local handler · `Generate`, `Embed`, `GetOperation`
+
+  </Accordion>
+  <Accordion title="@spitzli/backup">
+    **Backups**
+
+    Available · `Inspect`, `Get`, `GetOperation`
+
+    No local handler · `Create`, `Verify`, `Restore`
+
+  </Accordion>
+  <Accordion title="@spitzli/billing">
+    **Billing**
+
+    Available · `Describe`, `Snapshot`, `Configure`, `RegisterAccount`, `PublishOffer`, `Quote`, `Subscribe`, `ChangePlan`, `Cancel`, `AddCredit`, `Audit`
+
+    **Metering**
+
+    Available · `RecordUsage`
+
+    **Entitlements**
+
+    Available · `Entitlement`
+
+    **Invoicing**
+
+    Available · `ClosePeriod`, `SettleInvoice`, `Invoices`
+
+  </Accordion>
+  <Accordion title="@spitzli/build">
+    **Builds**
+
+    Available · `Inspect`, `Get`, `GetOperation`
+
+    No local handler · `Start`, `Cancel`
+
+  </Accordion>
+  <Accordion title="@spitzli/cache">
+    **Cache**
+
+    Available · `Get`, `Put`, `Evict`
+
+  </Accordion>
+  <Accordion title="@spitzli/certificate">
+    **Certificates**
+
+    Available · `Inspect`, `Get`, `GetOperation`
+
+    No local handler · `Issue`, `Revoke`
+
+  </Accordion>
+  <Accordion title="@spitzli/cloudflare">
+    **Dns**
+
+    Available · `Inspect`, `EnsureAddress`, `DeleteAddress`, `EnsureRecord`, `ListRecords`, `DeleteRecord`
+
+    No local handler · `EnsureTunnel`, `DeleteTunnel`
+
+  </Accordion>
+  <Accordion title="@spitzli/container-registry">
+    **ContainerRegistry**
+
+    Available · `Inspect`, `Resolve`, `GetOperation`
+
+    No local handler · `Verify`, `Promote`
+
+  </Accordion>
+  <Accordion title="@spitzli/database">
+    **Databases**
+
+    Available · `Inspect`, `Ensure`, `Get`, `GetOperation`
+
+    No local handler · `RotateRole`, `Retire`
+
+  </Accordion>
+  <Accordion title="@spitzli/docker">
+    **Container**
+
+    Available · `InspectCapabilities`, `ValidateConfig`, `Ensure`, `Observe`, `Delete`
+
+    **WorkloadLogs**
+
+    Available · `ReadRuntimeLogs`
+
+  </Accordion>
+  <Accordion title="@spitzli/github-repository">
+    **SourceControl**
+
+    Available · `Inspect`, `Resolve`, `GetExport`, `GetOperation`
+
+    No local handler · `Export`, `ReportCheck`
+
+  </Accordion>
+  <Accordion title="@spitzli/hetzner">
+    **VirtualMachines**
+
+    Available · `Inspect`, `Observe`, `Ensure`, `Delete`, `Power`, `Resize`, `SetProtection`, `SetBackups`, `CreateSnapshot`, `ListSnapshots`, `DeleteSnapshot`, `RestoreSnapshot`, `EnsureVolume`, `ListVolumes`, `DeleteVolume`, `SetFirewall`, `ReadMetrics`, `ListProfiles`
+
+  </Accordion>
+  <Accordion title="@spitzli/hetzner-dns">
+    **Dns**
+
+    Available · `Inspect`, `EnsureAddress`, `DeleteAddress`, `EnsureRecord`, `ListRecords`, `DeleteRecord`
+
+    No local handler · `EnsureTunnel`, `DeleteTunnel`
+
+  </Accordion>
+  <Accordion title="@spitzli/hosting">
+    **Container**
+
+    Available · `InspectCapabilities`, `ValidateConfig`, `Ensure`, `Observe`, `Delete`
+
+    **WorkloadLogs**
+
+    Available · `ReadRuntimeLogs`
+
+    **DomainRoutes**
+
+    Available · `ReconcileDomainRoute`
+
+  </Accordion>
+  <Accordion title="@spitzli/kubernetes">
+    **Container**
+
+    Available · `InspectCapabilities`, `ValidateConfig`, `Ensure`, `Observe`, `Delete`
+
+    **WorkloadLogs**
+
+    Available · `ReadRuntimeLogs`
+
+    **DomainRoutes**
+
+    Available · `ReconcileDomainRoute`
+
+  </Accordion>
+  <Accordion title="@spitzli/lumaserv-compute">
+    **VirtualMachines**
+
+    Available · `Inspect`
+
+    No local handler · `Observe`, `Ensure`, `Delete`, `Power`, `Resize`, `SetProtection`, `SetBackups`, `CreateSnapshot`, `ListSnapshots`, `DeleteSnapshot`, `RestoreSnapshot`, `EnsureVolume`, `ListVolumes`, `DeleteVolume`, `SetFirewall`, `ReadMetrics`, `ListProfiles`
+
+  </Accordion>
+  <Accordion title="@spitzli/mail">
+    **MailDelivery**
+
+    Available · `Inspect`, `GetDelivery`, `GetOperation`
+
+    No local handler · `Send`
+
+  </Accordion>
+  <Accordion title="@spitzli/mail-relay">
+    **MailDelivery**
+
+    Available · `Inspect`, `GetDelivery`, `GetOperation`
+
+    No local handler · `Send`
+
+  </Accordion>
+  <Accordion title="@spitzli/neon">
+    **Databases**
+
+    Available · `Inspect`, `Ensure`, `Get`, `GetOperation`
+
+    No local handler · `RotateRole`, `Retire`
+
+  </Accordion>
+  <Accordion title="@spitzli/network">
+    **Networks**
+
+    Available · `Inspect`, `Get`, `GetOperation`
+
+    No local handler · `Ensure`, `Attach`, `Detach`, `Retire`
+
+  </Accordion>
+  <Accordion title="@spitzli/notification">
+    **Notifications**
+
+    Available · `Inspect`, `GetDelivery`, `GetOperation`
+
+    No local handler · `Deliver`
+
+  </Accordion>
+  <Accordion title="@spitzli/object-storage">
+    **Buckets**
+
+    Available · `Inspect`, `EnsureBucket`, `ListBuckets`, `DeleteBucket`
+
+    No local handler · `CreateCredential`, `RevokeCredential`, `SetCors`, `SetLifecycle`
+
+  </Accordion>
+  <Accordion title="@spitzli/observability">
+    **Observability**
+
+    Available · `Inspect`, `QueryMetrics`, `LookupTrace`
+
+  </Accordion>
+  <Accordion title="@spitzli/plugin-control">
+    **PluginControl**
+
+    Available · `ReadConfiguration`
+
+    No local handler · `Install`, `ReadInstallation`, `ChangeInstallation`, `ReplaceConfiguration`
+
+    **PluginAction**
+
+    No local handler · `InvokeAction`
+
+  </Accordion>
+  <Accordion title="@spitzli/plugin-events">
+    **EventConsumer**
+
+    Available · `Deliver`
+
+  </Accordion>
+  <Accordion title="@spitzli/postgres">
+    **Databases**
+
+    Available · `Inspect`, `Ensure`, `Get`, `GetOperation`
+
+    No local handler · `RotateRole`, `Retire`
+
+  </Accordion>
+  <Accordion title="@spitzli/project-status">
+    **ProjectStatus**
+
+    Available · `GetStatus`
+
+  </Accordion>
+  <Accordion title="@spitzli/pubsub">
+    **PubSub**
+
+    Available · `Inspect`, `GetOperation`
+
+    No local handler · `Publish`, `Subscribe`, `Unsubscribe`
+
+  </Accordion>
+  <Accordion title="@spitzli/r2">
+    **Buckets**
+
+    Available · `Inspect`, `EnsureBucket`, `ListBuckets`, `DeleteBucket`
+
+    No local handler · `CreateCredential`, `RevokeCredential`, `SetCors`, `SetLifecycle`
+
+  </Accordion>
+  <Accordion title="@spitzli/rabbitmq">
+    **Publisher**
+
+    Available · `Publish`
+
+  </Accordion>
+  <Accordion title="@spitzli/rancher">
+    **Clusters**
+
+    Available · `Inspect`, `EnsureRegistration`, `EnsureFleet`
+
+  </Accordion>
+  <Accordion title="@spitzli/registrar">
+    **DomainRegistrar**
+
+    Available · `Inspect`, `Quote`, `Get`, `GetOperation`
+
+    No local handler · `Order`, `SetNameservers`
+
+  </Accordion>
+  <Accordion title="@spitzli/secrets">
+    **SecretBindings**
+
+    Available · `Inspect`, `Describe`, `GetOperation`
+
+    No local handler · `Rotate`, `Lease`, `Revoke`
+
+  </Accordion>
+  <Accordion title="@spitzli/stream">
+    **Streams**
+
+    Available · `Inspect`, `Read`
+
+    No local handler · `Append`, `Commit`
+
+  </Accordion>
+  <Accordion title="@spitzli/stripe">
+    **Payment**
+
+    Available · `Checkout`, `Reconcile`, `Portal`
+
+    **Billing**
+
+    Available · `GetConfiguration`, `ReplaceConfiguration`, `ChangePlan`, `Cancel`, `Reconcile`, `GetStatus`, `UpdateSettings`, `ListProducts`, `CreateProduct`, `Checkout`, `Portal`
+
+  </Accordion>
+  <Accordion title="@spitzli/support">
+    **Support**
+
+    Available · `Inspect`, `ListCases`, `GetOperation`
+
+    No local handler · `OpenSession`, `CloseSession`, `SendMessage`
+
+  </Accordion>
+  <Accordion title="@spitzli/tax">
+    **Tax**
+
+    Available · `Inspect`, `GetOperation`
+
+    No local handler · `Calculate`, `Commit`, `Reverse`
+
+  </Accordion>
+  <Accordion title="@spitzli/zitadel">
+    **IdentityProvider**
+
+    Available · `Describe`, `Catalog`, `ReadSetting`, `ChangeSetting`, `ListOrganizations`, `GetOrganization`, `EnsureOrganization`, `GetAccount`, `ListOrganizationMembers`, `ListOrganizationGroups`, `ListGroupMembers`
+
+    No local handler · `CheckOrganizationAccountInvitations`, `InviteOrganizationAccount`, `RemoveOrganizationAccount`
+
+  </Accordion>
+</AccordionGroup>

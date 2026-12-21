@@ -4,10 +4,19 @@ sidebarTitle: "Local development"
 description: "Use the pinned toolchain and choose the sandbox that exercises your change."
 ---
 
+For plugin UI work, start with the [plugin sandbox](/developers/plugin-sandbox).
+Its mock mode uses no provider accounts or Core database. To validate access
+through Core, follow [Create a plugin](/developers/create-a-plugin).
+
 Set up the [local checkout](/quickstart) before running tests. The Rust workspace contains the Core server, IAM and provider interfaces. Protobuf lives in `contracts/`. The TypeScript client lives in `packages/client/`.
 
 | Command | What it exercises |
 | --- | --- |
+| `bun run plugin:all` | Separate local instances for the plugin catalog |
+| `bun run plugins:check` | Browser and Node SDK generation, Rust crates and Buf module consistency |
+| `bun run plugins:test` | Fixtures, typed clients, browser requests and per-plugin isolation |
+| `bun run plugins:pack` | Installable npm archives tested in an offline consumer |
+| `just test-extension-sdk` | Extension release bundle, Node gRPC and Chromium WebSocket checks |
 | `just check` | Contracts, documentation checks and workspace checks |
 | `just test-api` | Connect and gRPC-Web in Chromium, REST, native gRPC, the Rust CLI, WebSocket, MCP and PostgreSQL behavior |
 | `just test-demo-ui` | Browser demo with disposable resources |
@@ -34,7 +43,7 @@ target/debug/spitzli --help
 target/debug/spitzli completions bash > spitzli.bash
 ```
 
-The CLI manages apps, builds and operations through native gRPC. Run `spitzli login` for the hosted browser sign-in. Use `spitzli auth list` to view saved accounts and `spitzli config set account EMAIL` to select one. Configure an approved Core gRPC endpoint when connecting to a deployed Core. For a self-hosted issuer, register a native public client and pass the issuer, client ID and Core endpoint to `spitzli auth login`. For CI, pass a scoped product token in a private file with `--token-file`. Workspace file commands use the account HTTP API. See [File storage](/guides/storage). See the [CLI guide](https://github.com/spitzli/cloud/blob/feat/refactor/apps/cli/README.md) for flags and examples.
+The CLI manages apps, builds and operations through native gRPC. Run `spitzli login` for the hosted browser sign-in. Use `spitzli auth list` to view saved accounts and `spitzli config set account EMAIL` to select one. Configure an approved Core gRPC endpoint when connecting to a deployed Core. For a self-hosted issuer, register a native public client and pass the issuer, client ID and Core endpoint to `spitzli auth login`. For CI, pass a scoped product token in a private file with `--token-file`. Workspace file commands use the account HTTP API. See [File storage](/guides/storage). See the [CLI guide](https://github.com/spitzli/cloud/blob/main/apps/cli/README.md) for flags and examples.
 
 Keep native gRPC enabled for the CLI's app, build and operation commands.
 `CLOUD_GRPC_DISABLED=1` disables native gRPC for the API listener and any
@@ -53,4 +62,4 @@ bun tools/distribution.ts build distribution.example.yml target/my-distribution
 
 The CLI builds from the checked-out Git commit and the plugin repositories pinned in `plugins.lock.json`. The bundle contains the selected binaries, a Core configuration template, process commands, a dependency inventory, a Cargo lockfile and checksums. Set `revision` in the spec to require a specific Core commit.
 
-Kubernetes can run embedded or as a separate provider. Docker runs as a separate provider. An external hosting provider can also be selected. To include App Domains, select hosting with the `domain_routes` capability. The local Minikube check used the generated debug binary with embedded Kubernetes and verified HTTPS, worker restart and hostname reassignment. See the [Core distribution instructions](https://github.com/spitzli/cloud/blob/feat/refactor/README.md#build-a-distribution) for process configuration.
+Kubernetes can run embedded or as a separate provider. Docker runs as a separate provider. An external hosting provider can also be selected. To include App Domains, select hosting with the `domain_routes` capability. The local Minikube check used the generated debug binary with embedded Kubernetes and verified HTTPS, worker restart and hostname reassignment. See the [Core distribution instructions](https://github.com/spitzli/cloud/blob/main/docs/development.md#build-a-distribution) for process configuration.

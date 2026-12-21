@@ -1,0 +1,114 @@
+---
+title: "Run the plugin sandbox"
+sidebarTitle: "Plugin sandbox"
+description: "Try a local request, change scenarios and connect your own UI to synthetic provider data."
+---
+
+The sandbox lets you build UI states without provider accounts. Start with
+a Cloud source checkout that contains `packages/sandbox`. These commands
+use the workspace copies of the SDKs. You can try the plugin workbench without
+Docker or a running Cloud installation.
+
+## Run a first request
+
+Install Node.js 24 and Bun 1.4.3. From the root of the Cloud checkout run
+
+```bash
+bun install --frozen-lockfile --ignore-scripts
+bun run plugin:all --port 4400
+```
+
+Open `http://127.0.0.1:4400/` on the same machine. Append `?lang=de` for
+German labels. The default language is English. If the port is occupied,
+omit `--port 4400` and use the printed origin instead.
+
+1. Choose **Hetzner Cloud** and select **VirtualMachines.ListProfiles**.
+2. Keep the request as `{}` and click **Run request**. The populated mock
+   returns three profiles, including an ARM option.
+3. Select **permission-denied**, then **Reset with scenario**. Run the same
+   request again. Check that the UI distinguishes a denial from an empty list.
+4. Reset to **populated**. Expand **Client example** to switch between
+   Connect-Web and Node.js. Copy the example into your local client.
+
+<Warning>
+Use synthetic values only. Anyone with access to the local process can interact
+with its fixtures. Do not expose the listeners through a public tunnel or send
+cookies, authorization headers, private keys or real customer records.
+</Warning>
+
+## Pick an environment
+
+| Command | Behavior |
+| --- | --- |
+| `bun run plugin:dev --list` | Print IDs available in this checkout. |
+| `bun run plugin:all` | Give each entry its own state, reset, recent calls and, for RPCs, gRPC listener. |
+| `bun run plugin:dev --plugins billing,stripe` | Share one group and one billing ledger. A reset affects both plugins. |
+| `bun run plugin:dev --plugins hetzner --scenario empty` | Start with no VM. The catalog of available VM profiles remains populated. |
+| `bun run plugin:dev --plugins project-status --scope project:42` | Test with a fixed project. Submit `{"project":{"value":"42"}}`. |
+
+Use separate entries in `--all` when two providers implement the same service.
+For example, Docker and Kubernetes both implement `Container`. A single
+group cannot register two handlers for the same fully qualified service.
+
+The first navigation group contains plugin repositories. **Additional providers**
+lists second services such as R2 and Hetzner DNS. **Other contracts** contains
+SDK families without their own plugin repository in the catalog. A local
+action simulates a plugin's user interaction. An RPC calls a generated service.
+The workbench does not run arbitrary repository UI code. Private entries appear
+only in authorized checkouts with local metadata.
+
+## Exercise UI states
+
+| Scenario | What to check |
+| --- | --- |
+| `populated`, `empty` | Loaded resources and first-use guidance |
+| `read-only`, `permission-denied` | Hidden write controls, denied requests and recovery |
+| `offline`, `rate-limited`, `slow` | A service outage, retry guidance and a three-second delay |
+| `provisioning`, `unavailable` | Hetzner VM progress and unavailable capacity |
+| `past-due`, `payment-failed`, `unconfigured` | Billing and Stripe account or checkout states |
+
+State lives in memory. Tabs using the same instance share changes. A reset
+discards the selected group's changes. Some examples require an earlier call,
+such as creating a snapshot before restoring it. Read the response and carry
+forward the actual ID and revision. Missing mock handlers return
+`Unimplemented`. They never fall back to a live provider.
+
+## Use your own UI
+
+Start your UI's development server on `http://localhost:5173`. In another
+terminal, allow that exact origin for Connect requests.
+
+```bash
+bun run plugin:dev --plugins hetzner --port 4400 --origin http://localhost:5173
+```
+
+Use the [browser SDK example](/api-reference/plugin-sdks#connect-web).
+The per-plugin base URL is `http://127.0.0.1:4400/p/hetzner`. The
+local JSON actions and reset controls stay on the workbench origin. The
+separate gRPC port shown in the panel is for native clients. Restarting the
+workbench can change that port.
+
+## Exercise the native Hetzner provider
+
+The optional native profile runs the pinned Rust VM provider against a local
+fake Hetzner service. It requires an adjacent `cloud-plugin-hetzner` checkout,
+Python 3.12 or later, Git, Rust 1.98.1 and the pinned Cargo dependencies.
+From the Cloud checkout, prepare the dependencies once.
+
+```bash
+git clone https://github.com/cloud-plugin/hetzner.git ../cloud-plugin-hetzner
+git -C ../cloud-plugin-hetzner checkout --detach d9f2892c5853125a8ba392166f9dbbd3f6655f91
+rustup toolchain install 1.98.1 --profile minimal
+cargo +1.98.1 fetch --locked --manifest-path ../cloud-plugin-hetzner/Cargo.toml
+bun run plugin:dev --native --scenario lost-create
+```
+
+Use an empty destination for the clone. The launcher builds a temporary copy
+of the pinned commit offline. It ignores uncommitted provider changes.
+`lost-create` simulates a successful create whose response was lost. Retry
+with the same desired VM and verify that only one VM exists. Native mode
+also supports `empty` and `populated`. Prices, capacity and credentials
+in this environment are synthetic.
+
+Stop a foreground sandbox with Ctrl+C. For end-to-end authorization and
+release checks use the [Core test profiles](/developers/local-development).

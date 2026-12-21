@@ -1,43 +1,16 @@
 ---
 title: "Build a Spitzli Cloud extension"
-sidebarTitle: "Extensions"
+sidebarTitle: "Extension architecture"
 description: "Add a project-scoped read operation using the current typed Protobuf and gRPC contract."
 ---
 
 An extension adds one project-scoped, unary read RPC. The extension service runs separately from Core. Its YAML manifest pins a compiled Protobuf descriptor and maps the read to REST, RPC, WebSocket and MCP. The locally qualified Core exposes the RPC over Connect, native gRPC and binary gRPC-Web.
 
-## Create a working plugin
-
-Use the [Apache-2.0 GitHub template](https://github.com/cloud-plugin/template) to start with a working provider, a pinned descriptor, typed settings and both UI slots. Install the [Buf CLI](https://buf.build/docs/cli/installation/). From a checkout of the template, generate an independent plugin with your own namespace.
-
-```sh
-cargo run --locked -p cloud-plugin -- new ../invoice-status \
-  --name "Invoice status" --namespace acme.invoices.v1 --version 0.1.0
-cd ../invoice-status
-cargo test --locked
-cargo run --locked -p cloud-plugin -- descriptor --check
-```
-
-The CLI writes the provider, tests, manifest, plugin Protobuf source and Buf lockfile, then pins the generated descriptor. Buf resolves the shared [Cloud schema](https://buf.build/spitzli/cloud) using the reviewed commit and digest in `buf.lock`. Choose an empty destination directory. After changing the Protobuf source, run `cargo run --locked -p cloud-plugin -- descriptor` to update the descriptor and manifest digest.
-
-## Install and test the plugin
-
-<Steps>
-  <Step title="Define the RPC">
-    Choose a versioned package, accept a Core `ProjectId` and return a typed response. See the [manifest reference](/developers/plugin-manifest).
-  </Step>
-  <Step title="Run a separate gRPC provider">
-    Implement the RPC and package the descriptor and manifest with the provider. The current profile connects to an operator-configured loopback endpoint using a private credential.
-  </Step>
-  <Step title="Approve and grant the extension">
-    Core requires an approved manifest, an active provider instance and access to the extension's declared project permission. Use a direct grant or enable the action for project IAM so a project owner can grant it through a custom role. MCP also requires the action scope in the token.
-  </Step>
-  <Step title="Exercise all supported transports">
-    Use `just test-plugin DIR PROVIDER` in the Cloud checkout with your plugin checkout and compiled provider executable. The harness validates the descriptor, configures the extension and checks allowed and denied calls. Use [Project Status](/developers/project-status) for the four-transport fixture.
-  </Step>
-</Steps>
-
-Extensions add application-facing actions. Deployment providers implement the separate [Provider SDK](https://github.com/cloud-plugin/sdk) contract for workload lifecycle. Use the [Plugin catalog](/developers/plugin-catalog) to select a checked source revision and see its host contract.
+For the complete template walkthrough, follow [Create a plugin](/developers/create-a-plugin).
+For a frontend prototype, start with [the local workbench](/developers/plugin-sandbox).
+[Plugin UI](/developers/plugin-ui) explains how project pages differ from trusted
+host components. Provider adapters implement their own service contracts.
+See the [plugin catalog](/developers/plugin-catalog) to choose an integration.
 
 ## Discover releases in Cloud Plugins
 
@@ -95,7 +68,7 @@ with the same installation name and keeps its working credentials.
 
 Import Svelte components directly from `@spitzli/ui`. Use `@spitzli/ui/plugin` for `connectPlugin` and the framework-independent browser helpers. The Bun build helper is available at `@spitzli/ui/build`.
 
-The [Svelte release checklist](https://github.com/spitzli/cloud/tree/feat/refactor/examples/ui-only-plugin)
+The [Svelte release checklist](https://github.com/spitzli/cloud/tree/main/examples/ui-only-plugin)
 is a starter for a custom project tool. It uses Svelte 5, the shared
 `@spitzli/ui` package and Bun. In the Cloud checkout, run:
 
@@ -113,7 +86,7 @@ project tools and operator settings through the plugin manifest.
 ## Cache reconstructible results
 
 Plugin handlers use the same `cache::Cache` trait as Core. The
-[Rust plugin server](https://github.com/spitzli/cloud/tree/feat/refactor/crates/plugin-server#plugin-cache)
+[Rust plugin server](https://github.com/spitzli/cloud/tree/main/crates/plugin-server#plugin-cache)
 binds the installation or authorized project scope and supplies the cache
 to the handler. Use a private memory cache for a single plugin process, or
 configure a separate Dragonfly cache for shared results across replicas.
@@ -134,27 +107,16 @@ Project Status exercises an additional extension RPC through Core over gRPC. Its
 
 ## Native infrastructure providers
 
-The development contracts include three independently versioned capabilities. The `vm` capability reconciles a virtual machine, `cluster` reconciles a managed registration and its Fleet target, and `dns` reconciles an installation-owned address record. Each runs behind a private gRPC listener and accepts a request correlation ID.
-
-A native provider can also supply an Operator HTTP surface. The shared PluginServer mounts these routes under `/v1/operator` with a separate transport credential. A staff UI still needs to authorize each action before it calls a provider. The current pilot qualifies a read-only status endpoint. The three Protobuf modules follow the next Core contract publication.
-
-## Published Protobuf modules
-
-| Module | Contract |
-| --- | --- |
-| [Cloud](https://buf.build/spitzli/cloud) | Cloud app, build and operation API |
-| [Common](https://buf.build/spitzli/common) | Shared provider context and paging |
-| [Hosting](https://buf.build/spitzli/hosting) | Container reconciliation, logs and domain routes |
-| [Identity](https://buf.build/spitzli/identity) | Identity provider capabilities and directory access |
-| [Queue](https://buf.build/spitzli/queue) | Broker event envelope |
-| [Control](https://buf.build/spitzli/control) | Plugin installation, configuration and action contract |
-| [Events](https://buf.build/spitzli/events) | Event envelope and subscriber contract |
-
-Provider and control modules describe protocol contracts for approved installations. The public Cloud API is documented in the [API reference](/api-reference).
+[Hetzner](/plugins/hetzner) reconciles VMs, while [Cloudflare](/plugins/cloudflare)
+can reconcile DNS records. The [Dedicated VM runner](/plugins/dedicated-vm)
+coordinates providers through a separate instance lifecycle protocol.
+The [SDK service index](/api-reference/plugin-contracts) lists the available
+descriptors and which methods have local fixtures. Generated contracts
+and approved deployments have separate lifecycles.
 
 ## Resolve secrets and persist jobs
 
-The [Rust plugin server](https://github.com/spitzli/cloud/tree/feat/refactor/crates/plugin-server)
+The [Rust plugin server](https://github.com/spitzli/cloud/tree/main/crates/plugin-server)
 can bind an allowlist of file-backed secrets to one approved installation.
 The handler resolves aliases on the authenticated server side. To rotate a
 secret, replace its mounted file atomically at the same path.
@@ -171,4 +133,4 @@ Implement `EventConsumer.Deliver` from the Events module to receive `AppProvisio
 
 Core records a delivery for each matching subscription when the provisioning event commits. Delivery is at least once. Persist the supplied delivery ID before acknowledging so a retry can reuse the previous outcome without applying the effect twice. Core retains terminal outcomes when the consumer rejects an event or runs out of attempts.
 
-The dispatcher and the external event relay run independently. The relay can publish to PostgreSQL or RabbitMQ. Local tests cover dispatch across two workers, retry, revocation and project and release boundaries. See the [Core operator instructions](https://github.com/spitzli/cloud/blob/feat/refactor/providers/postgres/README.md#deliver-core-events-to-plugins) for provisioning the dispatcher and subscriptions.
+The dispatcher and the external event relay run independently. The relay can publish to PostgreSQL or RabbitMQ. Local tests cover dispatch across two workers, retry, revocation and project and release boundaries. See the [Core operator instructions](https://github.com/spitzli/cloud/blob/main/providers/postgres/README.md#deliver-core-events-to-plugins) for provisioning the dispatcher and subscriptions.

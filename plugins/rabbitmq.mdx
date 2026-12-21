@@ -1,0 +1,43 @@
+---
+title: "RabbitMQ"
+description: "Check event acknowledgements locally and prepare durable queue or stream delivery for committed Cloud events."
+---
+
+RabbitMQ carries events that Core has already committed. For example, an app's first successful provisioning can emit an `AppProvisioned` event. A publisher confirmation tells the relay that the broker accepted the message. A consumer still has to process it.
+
+## Try a publisher confirmation
+
+Run the following command in the Cloud workspace after [setting up the plugin sandbox](/developers/plugin-sandbox).
+
+```sh
+bun run plugin:dev --plugins rabbitmq --scenario populated
+```
+
+Open the printed local URL. Select **Publisher.Publish** and run this synthetic envelope.
+
+```json
+{
+  "message": {
+    "messageId": "demo-1",
+    "topic": "demo.event",
+    "payload": "e30="
+  }
+}
+```
+
+The expected result is `{"messageId":"demo-1"}`. The JSON representation uses Base64 for the payload bytes. Remove `messageId` to test the missing-ID error. The fixture checks the ID and returns it without opening a broker connection, validating a real event payload or persisting messages.
+
+## Connect a broker
+
+1. Choose a dedicated virtual host and a queue name. Use a durable quorum queue for ordinary delivery. For bounded replay, choose a new stream name and specify retention by age and byte count.
+2. Give the relay account permission to declare and publish to its queue. Keep its AMQPS connection string in a private file readable only by the relay. Give consumers separate read credentials.
+3. Select the RabbitMQ backend in the relay configuration. If routing by topic, configure the exchange and binding before enabling event capture.
+4. Start the relay and test a consumer with disposable data. Enable `plugin_events` only when consumers are ready. This setting affects the whole installation.
+
+## Troubleshoot retries
+
+When an event repeats, deduplicate it using the stable message ID. Acknowledge only after committing the downstream change. A mandatory publish with no matching binding can return to the relay and be retried. Check the binding pattern against the actual event topic.
+
+For streams, persist the next expected offset. If retention has removed that offset, choose a recovery point explicitly before replaying.
+
+[Generated SDKs](/api-reference/plugin-sdks) · [RabbitMQ source and relay configuration](https://github.com/cloud-plugin/rabbitmq)

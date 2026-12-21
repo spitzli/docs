@@ -35,3 +35,17 @@ A successful response contains an `items` array. Each entry contains the extensi
 Core lists a tool only if the manifest declares `project_tools` and the caller passes the live invocation checks for that project. These checks cover permissions, provider approval and any required configuration. When no tool is available to the caller, the response is `{"items":[]}`. Core sends `Cache-Control: no-store`.
 
 Call the returned path at the Core origin with the same product credential. Core rechecks access at invocation, including after a grant has been revoked. In the Console, the same discovery route supplies the tools at `/projects/{project}/tools`.
+
+
+## Test discovery and invocation separately
+
+1. Use [Project Status](/developers/project-status) to install a fixture with
+   a known read permission in a disposable Core.
+2. Fetch the authorized tools and invoke the returned path. An empty list
+   can be correct even when a provider process is running.
+3. Revoke the grant and repeat both calls. Refresh the UI after the denial
+   so a stale link cannot keep displaying the earlier response.
+
+Use [plugin clients](/api-reference/plugin-sdks) to test individual RPCs
+against synthetic data. A successful local handler call does not prove that
+Core has installed the extension or made it discoverable.

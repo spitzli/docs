@@ -4,6 +4,9 @@ sidebarTitle: "SDKs"
 description: "Use generated SDKs with browser-compatible Connect or native gRPC."
 ---
 
+For provider integrations, see [plugin SDKs](/api-reference/plugin-sdks).
+For a local UI backed by test data, see [the sandbox](/developers/plugin-sandbox).
+
 The [Spitzli Cloud schema on Buf](https://buf.build/spitzli/cloud) is public.
 Buf generates language packages from a selected schema commit and code
 generator version. Open the **SDKs** tab to get an installation command.
@@ -73,6 +76,6 @@ try {
 
 ## Use native gRPC from Rust
 
-The `spitzli-cloud-sdk` crate in the Core checkout generates typed Prost messages and Tonic clients. It provides transport helpers for TLS, bearer metadata, deadlines, idempotency keys and typed Core errors. Build a standalone crate archive with `cargo package --locked -p spitzli-cloud-sdk`. See the [Rust SDK example](https://github.com/spitzli/cloud/blob/feat/refactor/crates/cloud-sdk/README.md) and [local CLI guide](/developers/local-development#use-the-rust-cli).
+The `spitzli-cloud-sdk` crate in the Core checkout generates typed Prost messages and Tonic clients. It provides transport helpers for TLS, bearer metadata, deadlines, idempotency keys and typed Core errors. Build a standalone crate archive with `cargo package --locked -p spitzli-cloud-sdk`. See the [Rust SDK example](https://github.com/spitzli/cloud/blob/main/crates/cloud-sdk/README.md) and [local CLI guide](/developers/local-development#use-the-rust-cli).
 
 To generate bindings for other languages, choose the generator under **SDKs** in the [Cloud module](https://buf.build/spitzli/cloud). See the [REST guide](/api-reference/rest) and [transport guide](/api-reference/transports) for other transports.

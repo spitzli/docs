@@ -1,0 +1,34 @@
+---
+title: "PostgreSQL maintenance"
+description: "Inspect an existing shared database or dedicated instance and rehearse a credential rotation with synthetic data."
+---
+
+The PostgreSQL plugin maintains retained resources. New shared and dedicated orders are disabled in this release. For a new attachment to a database you manage, see [Neon](/plugins/neon).
+
+## Inspect a retained database
+
+Start the [plugin sandbox](/developers/plugin-sandbox) from the Cloud checkout.
+
+```bash
+bun run plugin:dev --plugins postgres --scenario populated
+```
+
+Choose the standalone action **databases.view** and select **Run request** with this resource ID.
+
+```json
+{ "resource_id": "00000000-0000-4000-8000-000000000001" }
+```
+
+The fixture returns a shared database named `demo` at generation 1. Run **databases.rotate** with the same input and reopen **databases.view**. The generation increases to 2. Try `read-only` to check the denied rotation flow.
+
+The fixture changes an in-memory counter. It returns no password. Local creation actions can prepare UI test data even though the retained service has ordering disabled.
+
+## Maintain an existing deployment
+
+1. Confirm the resource belongs to the project and identify whether it is shared or dedicated.
+2. Verify the runtime's host and TLS configuration, access to the retained data and availability of the original encryption keys.
+3. For an authorized rotation, plan the application credential update first. Reconnect dependent clients and check that they can query the intended database.
+
+A failed connection after rotation can indicate an outdated application secret. Check the credential generation before retrying. Verify backup coverage independently before any destructive maintenance.
+
+[PostgreSQL source](https://github.com/cloud-plugin/postgres) · [Plugin SDKs](/api-reference/plugin-sdks)

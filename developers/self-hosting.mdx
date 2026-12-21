@@ -45,7 +45,7 @@ already accepted keep their original plan. A previous version can be
 reactivated. Disabling provisioning keeps organization creation available.
 Runner credentials and local paths stay in the deployment configuration.
 
-The [reference adapter](https://github.com/spitzli/cloud/tree/feat/refactor/examples/saas)
+The [reference adapter](https://github.com/spitzli/cloud/tree/main/examples/saas)
 includes Helm, Docker Compose and OpenTofu execution paths. The local
 deployment smoke test covers Compose. Hosted availability depends on the
 operator's configured engine, infrastructure and isolation policy.
@@ -61,10 +61,10 @@ Link to the source offer from the service's public entry points.
 
 Package the source and applicable notices separately for any other
 images you release, such as a custom login image or the Workbench.
-See the [component license map](https://github.com/spitzli/cloud/blob/feat/refactor/LICENSING.md).
+See the [component license map](https://github.com/spitzli/cloud/blob/main/LICENSING.md).
 
 ## Choose a provider profile
 
 The reference fixture runs locally with disposable state. The Docker and Kubernetes providers exercise real workload reconciliation locally. Kubernetes routing, TLS, tenant isolation and real production build admission require qualification on the deployment that will serve users.
 
-See the [example deployment YAML](https://github.com/spitzli/cloud/blob/feat/refactor/cloud.example.yml) and the [local test profiles](/developers/local-development).
+See the [example deployment YAML](https://github.com/spitzli/cloud/blob/main/cloud.example.yml) and the [local test profiles](/developers/local-development).

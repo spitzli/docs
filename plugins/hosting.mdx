@@ -1,0 +1,45 @@
+---
+title: "Hosting"
+description: "Try a managed application's create, resize, stop and delete actions and learn when to use the hosting RPCs."
+---
+
+Hosting lets a project run an existing container image. Use the `apps.*` actions to build a project-facing interface. The generated `@spitzli/hosting` package describes the underlying provider contract. A provider RPC and an app action use different inputs and maintain separate state in the sandbox.
+
+## Create and inspect an app
+
+```sh
+bun run plugin:dev --plugins hosting --scenario empty --scope project:42
+```
+
+In the local panel, select `apps.create` and submit a synthetic image.
+
+```json
+{
+  "name": "demo",
+  "image": "registry.example.invalid/demo:v1",
+  "port": 8080
+}
+```
+
+The result contains a new `resource_id`, generation 1, `running: true` and `memory_mb: 256`. Use that returned ID for the following actions. The prefilled ID belongs to the populated scenario.
+
+| Action | Additional input | Expected local change |
+| --- | --- | --- |
+| `apps.view` | None | Reads the current state |
+| `apps.resize` | `"memory_mb": 512` | Updates the memory limit |
+| `apps.deploy` | `"image": "registry.example.invalid/demo:v2", "port": 8080` | Advances the generation |
+| `apps.power` | `"action": "stop"` | Keeps the app and marks it stopped |
+| `apps.logs` | None | Shows a synthetic line for the current state |
+| `apps.delete` | None | Removes the app from this sandbox |
+
+The fixture accepts images under `registry.example.invalid/`. It never pulls them. Environment editing keeps only variable names. Use dummy data even for this local workflow.
+
+## Prepare a live application
+
+An operator installs the native runtime, enrolls the cluster and grants the project access to Hosting and the workloads service. Select a reachable image and the port the process actually listens on. Deployment policy may require a digest. Use [BuildKit](/plugins/buildkit) separately if you need to build the image from Git.
+
+Live memory choices range from 128 MiB to 2 GiB. Stopping scales the app to zero. Deletion is a separate destructive action. For domain changes, verify ownership first and stay within the limit of ten custom domains.
+
+If a read-only viewer cannot open logs, check the grant before retrying. The manifest treats `apps.logs` as a write-authorized action. Live logs are limited to recent output and can contain application data.
+
+[Plugin sandbox](/developers/plugin-sandbox) · [Plugin SDKs](/api-reference/plugin-sdks) · [Source on GitHub](https://github.com/cloud-plugin/hosting)

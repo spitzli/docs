@@ -1,0 +1,40 @@
+---
+title: "LUMASERV Compute"
+description: "Build a read-only server inventory with pagination, project-bound lookups and an empty state."
+---
+
+Use LUMASERV Compute to display existing servers for a connected project. The public plugin provides three read actions. Its live feature set does not include ordering, power controls, backups or DNS management.
+
+## Build a server browser
+
+```sh
+bun run plugin:dev --plugins lumaserv-compute --scope project:42
+```
+
+Open the printed panel and run `servers.list`.
+
+```json
+{ "page": 1 }
+```
+
+The populated fixture returns `web-01` as `ONLINE` and `worker-01` as `OFFLINE`. The response includes `pageSize: 50`. Page 2 is empty. Test your first-use screen with the `empty` scenario.
+
+For a detail view, pass the server UUID from the first row to `servers.get`.
+
+```json
+{ "server": "00000000-0000-4000-8000-000000000042" }
+```
+
+Expect `online: true`. Use `servers.panel` with the same page number as the list to inspect the declarative table and pagination controls.
+
+The local `@spitzli/lumaserv-compute` SDK represents the shared virtual machine contract family. Use the three actions above for parity with this plugin's public manifest. A method present in a generated descriptor does not grant live access or establish that the plugin implements it.
+
+## Connect a live project
+
+1. Configure the named `compute` HTTP binding in the host and store its credential there.
+2. Map each Spitzli project ID to exactly the intended provider project UUID. Keep this mapping and the approved provider origin under operator control.
+3. Grant the list operation and explicitly approve the required detail and status lookups. Test using a server known to belong to the selected project.
+
+If the list works but details fail, check the server UUID, its project membership and the allowed detail paths. Never substitute an account-wide query. Treat missing or unrecognized provider states as unavailable. The integration is read-only beta and reports at most 50 rows per page.
+
+[Plugin sandbox](/developers/plugin-sandbox) · [Plugin SDKs](/api-reference/plugin-sdks) · [Source on GitHub](https://github.com/cloud-plugin/lumaserv-compute)

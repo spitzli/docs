@@ -1,0 +1,35 @@
+---
+title: "BuildKit"
+description: "Test a build result in the development panel and prepare a local Git checkout, Docker Buildx and a loopback registry for a real build."
+---
+
+BuildKit converts a specific Git commit into an image reference pinned by digest. The standalone development builder is a CLI. The panel's `build` action simulates its result so an interface can display a build receipt before any registry is available.
+
+## Test a receipt without building
+
+```sh
+bun run plugin:dev --plugins buildkit
+```
+
+Select `build` and submit the fixture repository, complete commit ID and untagged image repository.
+
+```json
+{
+  "repository": "fixture",
+  "commit": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+  "image_repository": "localhost:5000/demo"
+}
+```
+
+The response echoes the commit and includes an `image` beginning with `localhost:5000/demo@sha256:`. Repeating the input gives the same synthetic digest. No Git checkout, subprocess, Docker daemon or registry is involved. The returned reference cannot be pulled.
+
+## Prepare the development builder
+
+1. Build the [provider source](https://github.com/cloud-plugin/buildkit) with `cargo build --locked --workspace` in a trusted environment.
+2. Make a local Git repository and the exact commit object available. Use a full lowercase hexadecimal ID. The builder archives committed content, so uncommitted changes will be absent.
+3. Configure Docker Buildx with its default builder and a registry on `localhost` or `127.0.0.1`. Specify an explicit port and an untagged repository path.
+4. Provide a Dockerfile that can build without network access during build steps. Keep credentials outside the build context.
+
+A real invocation can publish an image to the selected local registry. Use the returned digest to identify it. If the builder rejects the reference, remove any tag, verify the registry port and check that the commit belongs to the local repository. If the build runs but dependencies are missing, check what the build context contains before changing its network policy.
+
+[Plugin sandbox](/developers/plugin-sandbox) · [Plugin SDKs](/api-reference/plugin-sdks) · [Source on GitHub](https://github.com/cloud-plugin/buildkit)

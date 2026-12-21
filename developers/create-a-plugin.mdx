@@ -1,0 +1,119 @@
+---
+title: "Create a plugin"
+description: "Build a project read in Rust, validate the generated manifest and exercise the plugin through a disposable Cloud installation."
+---
+
+This walkthrough creates **Invoice status**, a project tool that returns a
+configured notice. At the end you can change the notice and verify that an
+authorized project receives it. The example uses synthetic data and does
+not connect to a billing provider.
+
+## Choose a plugin type
+
+| Goal | Start here |
+| --- | --- |
+| Show a project-specific result from a backend | Follow the Rust walkthrough below. |
+| Add a standalone page with local interactions | [Build a plugin UI](/developers/plugin-ui) using the Release Checklist example. |
+| Implement infrastructure operations for Core | Choose a [provider contract](/api-reference/plugin-contracts) and implement it behind the host. |
+| Develop a frontend before the backend exists | [Create a local handler](/developers/plugin-ui#mock-a-service) for a generated RPC. |
+
+## 1. Prepare the checkout
+
+Use a Cloud checkout that contains `tools/plugin-dev.ts` and the
+[local toolchain](/developers/local-development). You need Git, Rust via
+rustup, Node.js 24, Bun, `just` and Docker. The template invokes Buf to
+resolve its locked Cloud schema. Run these commands from the **Cloud
+repository root** in one shell. Use a new directory for the generated plugin.
+
+```bash
+export CLOUD_ROOT="$PWD"
+bun install --frozen-lockfile --ignore-scripts
+export PATH="$CLOUD_ROOT/node_modules/.bin:$PATH"
+buf --version
+
+export WORK="$(mktemp -d)"
+git clone https://github.com/cloud-plugin/template.git "$WORK/template"
+cd "$WORK/template"
+git checkout --detach 7bf0eb0eb3a6408ac9773b45dd5cbc7d68f2d3b2
+```
+
+This revision of the [plugin template](https://github.com/cloud-plugin/template)
+pins Rust 1.98.1. Install that toolchain with rustup if it is missing. Return
+to the Cloud checkout for Core commands so rustup selects its own toolchain.
+
+## 2. Generate the provider
+
+```bash
+cargo run --locked -p cloud-plugin -- new ../invoice-status \
+  --name "Invoice status" --namespace acme.invoices.v1 --version 0.1.0
+cd ../invoice-status
+cargo test --locked
+cargo run --locked -p cloud-plugin -- descriptor --check
+cargo build --locked -p invoice-status-provider
+```
+
+The scaffolder refuses to overwrite a populated directory. It creates a new
+project with its own `Cargo.lock`, a provider, a CLI and a descriptor. Open
+`manifest.yml` and compare the following generated values.
+
+| Field | Expected value |
+| --- | --- |
+| Namespace | `acme.invoices.v1` |
+| RPC | `/acme.invoices.v1.Plugin/Read` |
+| Permission | `acme.invoices.v1.invoice_status.read` |
+| REST binding | `/v1/projects/{project_id}/extensions/acme.invoices.v1/invoice_status` |
+| WebSocket operation | `acme.invoices.v1.invoice_status` |
+| MCP tool | `acme_invoices_v1_invoice_status` |
+
+## 3. Understand what the user sees
+
+In the generated Protobuf file under `proto/acme/invoices/v1/`, the request
+accepts one `ProjectId`. Core supplies the authorized project. The provider
+returns a typed response. Implement your business logic in `provider/src/main.rs`.
+Keep the first experiment to the template's configured message.
+
+The `installation_settings` contribution tells the host which typed settings
+to render. The `project_tools` contribution gives authorized users a way to
+open the read. Keep credentials outside the configuration message. See
+[typed configuration](/developers/plugin-configuration) for the field rules.
+
+If you edit the schema, regenerate the descriptor and manifest digest in the
+plugin directory, then rebuild the provider.
+
+```bash
+cargo run --locked -p cloud-plugin -- descriptor
+cargo run --locked -p cloud-plugin -- descriptor --check
+cargo build --locked -p invoice-status-provider
+```
+
+## 4. Check the complete flow
+
+Return to the Cloud checkout. The following test starts a disposable environment,
+including PostgreSQL, and runs the provider executable you just built.
+
+```bash
+cd "$CLOUD_ROOT"
+export PLUGIN="$WORK/invoice-status"
+just plugin-sources
+cargo build --locked -p server
+target/debug/server validate-extension "$PLUGIN/manifest.yml" "$PLUGIN/descriptor.bin"
+just test-plugin "$PLUGIN" "$PLUGIN/target/debug/invoice-status-provider"
+```
+
+Validation should report the generated RPC and its permission. The integration
+test installs the plugin, grants access, exercises denied calls and checks that
+the provider receives the configured message. Look for the final confirmation
+that Core installed, configured and called the external plugin.
+
+## 5. Diagnose a mismatch
+
+| Symptom | Check |
+| --- | --- |
+| Buf cannot find `ProjectId` | Check the pinned dependency in `buf.yaml` and `buf.lock` and access to the schema registry. |
+| Descriptor check fails | Regenerate in the new plugin's directory. Keep the updated manifest and descriptor together. |
+| No tool appears | Check approval, project grant, configuration and the `project_tools` contribution through [extension discovery](/api-reference/extensions). |
+| The local simulator lists no new entry | Scaffolding creates a separate repository. Register the simulator explicitly or use the Core integration test above. |
+
+For a release, review the [manifest and descriptor](/developers/plugin-manifest),
+[compatibility rules](/developers/plugin-releases) and [approval model](/developers/plugins).
+A successful local run leaves your hosted installations unchanged.

@@ -4,12 +4,17 @@ sidebarTitle: "Local quickstart"
 description: "Start Spitzli Cloud with disposable databases and try app provisioning through the API or demo UI."
 ---
 
-Use a Linux machine with Docker, the [pinned Rust toolchain](https://github.com/spitzli/cloud/blob/feat/refactor/rust-toolchain.toml), Bun, Node.js 22 or newer, PostgreSQL client tools, OpenSSL and Just.
+<Tip>
+Building a plugin screen? The [plugin sandbox](/developers/plugin-sandbox)
+starts with Node and Bun alone. Continue here to test a complete Core installation.
+</Tip>
+
+Use a Linux machine with Docker, the [pinned Rust toolchain](https://github.com/spitzli/cloud/blob/main/rust-toolchain.toml), Bun, Node.js 24, PostgreSQL client tools, OpenSSL and Just.
 
 <Steps>
   <Step title="Check out the current Core">
     ```sh
-    git clone --branch feat/refactor https://github.com/spitzli/cloud.git
+    git clone --branch main https://github.com/spitzli/cloud.git
     cd cloud
     just plugin-sources
     bun install --frozen-lockfile

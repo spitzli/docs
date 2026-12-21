@@ -1,0 +1,32 @@
+---
+title: "Mail Relay"
+description: "Inspect the worker-side delivery contract and test handling of a one-use submission receipt."
+---
+
+Mail Relay connects the durable [Mail outbox](/plugins/mail) to an approved delivery provider. Applications submit through Mail. The relay is a worker integration with no customer-facing configuration panel.
+
+## Simulate a single attempt
+
+Start the [plugin sandbox](/developers/plugin-sandbox) from the Cloud checkout.
+
+```bash
+bun run plugin:dev --plugins mail-relay
+```
+
+Run **Describe** with `{}` to see the synthetic `webdock.mail.v1` descriptor. Next choose **Submit** and run the local action with this input.
+
+```json
+{ "attempt": "fixture-1" }
+```
+
+Expect `state` to be `ACCEPTED` and `simulated` to be `true`. Repeat the request and verify that the UI reports an attempt already submitted. This adapter models a receipt only. It accepts no address, MIME body or credentials.
+
+## Bind a delivery worker
+
+1. Match the signed descriptor, release version and runtime generation to the approved relay. Pin the worker and Core peers.
+2. Configure the customer-scoped send binding. Keep provider credentials in that binding.
+3. Have the worker submit a bounded MIME stream with a fresh authorization lease. Core admits each attempt once. Keep BCC recipients in the envelope only.
+
+The provider limits requests to 24 MB. Check the encoded message size when attachments push a submission over that limit. An accepted receipt records provider acceptance. For an unknown outcome, reconcile the original attempt before deciding whether to submit another one.
+
+[Mail Relay source](https://github.com/cloud-plugin/mail-relay) · [Plugin SDKs](/api-reference/plugin-sdks)

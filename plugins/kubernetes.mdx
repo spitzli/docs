@@ -1,0 +1,41 @@
+---
+title: "Kubernetes"
+description: "Select a Kubernetes hosting binding and test domain routing, withdrawal and deployment state from the local panel."
+---
+
+Kubernetes implements `Container`, `WorkloadLogs` and `DomainRoutes`. The generated package is `@spitzli/kubernetes`. It shares the hosting contract with [Docker](/plugins/docker), so run the two implementations in separate sandbox instances when comparing them.
+
+## Test a route
+
+```sh
+bun run plugin:dev --plugins kubernetes --scope project:42
+```
+
+Open the local panel and select `DomainRoutes.ReconcileDomainRoute`.
+
+```json
+{
+  "project": "42",
+  "assignment": "demo",
+  "resource": "web",
+  "hostname": "app.example.test",
+  "expectedGeneration": 1,
+  "withdraw": false,
+  "requestId": "route-demo-01"
+}
+```
+
+Expect `ACTIVE`. Change `withdraw` to `true` and submit again to see `RETIRED`. The fixture remembers retirement by project and assignment. Use another assignment or reset the sandbox for a fresh route.
+
+The simulator does not create Kubernetes objects, query DNS, provision certificates or check that a workload exists. Use this sequence to test UI state transitions. Treat live `PENDING` and `TLS_PENDING` as separate waiting states.
+
+## Prepare a cluster
+
+1. Choose one hosting binding. Use `kubernetes-remote` for a separate provider process or `kubernetes-embedded` when Core loads the provider configuration.
+2. Configure access to the intended cluster and the project namespace policy on the host. Keep cluster credentials outside the UI.
+3. Check live capabilities and reconcile a test workload. Observe its generation before assigning traffic. Grant runtime log access only to authorized viewers.
+4. For custom hostnames, enable domain routing in the hosting configuration and complete the [App Domains](/plugins/app-domains) ownership check.
+
+If the hostname verifies but the application remains unreachable, check the selected hosting instance, workload readiness, service port and TLS status. A live withdrawal changes public traffic. Confirm the assignment and project before retiring it.
+
+[Plugin sandbox](/developers/plugin-sandbox) · [Plugin SDKs](/api-reference/plugin-sdks) · [Source on GitHub](https://github.com/cloud-plugin/kubernetes)

@@ -1,0 +1,103 @@
+---
+title: "Build a plugin UI"
+description: "Use typed settings, a project page or a trusted host context, and test the interface with a local Connect handler."
+---
+
+Choose how your UI runs before writing a client. A project page receives a
+different context from code built into the host.
+
+| What you need | Integration | What the host supplies |
+| --- | --- | --- |
+| A form for installation settings | [Declarative configuration](/developers/plugin-configuration) | Typed fields, validation and storage |
+| A link to an authorized project read | [Project tool](/developers/create-a-plugin) | Discovery, the authorized project and the read result |
+| A custom project page | `@spitzli/ui/plugin` | A project ID over the isolated frame bridge |
+| Trusted UI code or a local test | `@spitzli/plugin` | A host-selected service list, Connect transport and public context |
+
+## Build an isolated project page
+
+Start with [Release Checklist](/plugins/release-checklist) in the Cloud
+checkout. This sample uses Svelte 5 and the shared UI components.
+
+```bash
+bun install --frozen-lockfile --ignore-scripts
+bun examples/ui-only-plugin/build.ts target/my-checklist
+```
+
+Open `target/my-checklist/manifest.json`. Check the page ID, project
+contribution and digest against the generated HTML. To create your own
+page, copy the example to a new directory, give the package and plugin
+unique names and change the contribution in `build.ts`. Edit the Svelte
+component and its import in `page.ts`. Rebuild after every change.
+
+The Console approves the release and project list, then mounts the pinned
+page on a separate origin. The `connectPlugin` callback receives
+`{ project: { id: string } }`. Dispose of the bridge when the page unmounts.
+The frame has no direct network access. Keep authenticated operations in
+the host. Opening the HTML file directly cannot exercise the host handshake.
+
+## Mock a service
+
+Use a typed handler when you want to test new UI logic with a known response.
+Save the following as `profile-demo.ts` at the root of a Cloud checkout
+with the [plugin SDK workspace](/api-reference/plugin-sdks).
+
+```ts
+import { VirtualMachines } from "@spitzli/hetzner"
+import { defineSandbox } from "@spitzli/plugin"
+import { createSandbox } from "@spitzli/sandbox"
+
+const profiles = defineSandbox({
+  id: "profile-demo",
+  service: VirtualMachines,
+  scenarios: ["one", "empty"],
+  create: scenario => ({
+    listProfiles: () => ({
+      profiles: scenario === "one"
+        ? [{ name: "small", serverType: "cx23", location: "fsn1" }]
+        : []
+    })
+  })
+})
+
+const { context } = createSandbox({
+  definitions: [profiles],
+  scenario: "one",
+  routes: { settings: "/plugins/hetzner/settings" }
+})
+
+const vm = context.client(VirtualMachines)
+const result = await vm.listProfiles({})
+console.log(result.profiles.map(profile => profile.name))
+console.log(context.href("settings"))
+```
+
+Run `bun profile-demo.ts`. Expect one profile named `small` and the
+configured settings path. Change the scenario to `empty` to exercise a
+zero-result screen. Calling an omitted method returns `Unimplemented`.
+The factory can allocate a fresh map on every call for mutable fixtures.
+Select either your own fixture or the built-in one for the same service.
+
+## Mount a trusted UI
+
+The host constructs `createPluginContext` with a transport and the exact
+service descriptors the UI may select. In the UI, resolve the destination
+with `context.href("settings")` and hide the link when it is undefined.
+The host can mount its administration UI at the root of a dedicated domain
+or provide a prefixed path. A path reveals nothing about a user's privileges.
+
+Use `context.can(permission)` for a user-facing permission hint and
+`context.supports(capability)` for an installation capability. Handle
+a later denial from the server even when both were true at render time.
+Keep IDs as strings. Supply translated labels using the host locale and
+leave names and customer-entered values unchanged. The defaults are
+English and the system theme.
+
+## Test before submitting
+
+- Run the same view with missing settings, an empty result, revoked access and a delayed response.
+- Switch projects during a request. Discard its result if it belongs to the previous project.
+- Check keyboard navigation and a narrow viewport. Show how to recover from a failed save.
+- Run `just test-extension` for the integrated project tool and frame checks. Run `bun run plugins:test` for the local SDK and workbench checks.
+
+See the [plugin sandbox](/developers/plugin-sandbox) for the scenario list
+and [release lifecycle](/developers/plugin-releases) for approval and rollback.

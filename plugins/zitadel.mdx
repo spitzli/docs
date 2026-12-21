@@ -1,0 +1,55 @@
+---
+title: "ZITADEL"
+description: "Explore organization directories and revisioned identity settings with synthetic data before connecting a trusted issuer."
+---
+
+Core can use a ZITADEL installation for sign-in, identity administration and organization management. Each deployment decides which capabilities are available. Start with a directory read before enabling changes.
+
+## Browse the example organization
+
+From a [configured Cloud workspace](/developers/plugin-sandbox), start the local identity fixture.
+
+```sh
+bun run plugin:dev --plugins zitadel --scope operator --scenario populated
+```
+
+Open the local panel, select **IdentityProvider.ListOrganizations** and run `{}`. The first page contains one active organization.
+
+```json
+{
+  "organizations": [
+    {
+      "externalId": "9007199254740993",
+      "name": "Example",
+      "primaryDomain": "example.test",
+      "active": true
+    }
+  ]
+}
+```
+
+Select **IdentityProvider.ListOrganizationMembers** and pass the same ID as a string.
+
+```json
+{"organizationId": "9007199254740993"}
+```
+
+Expect the synthetic member Alex Example. To test an empty directory, switch to **empty** and list organizations again.
+
+## Try a settings change
+
+Use **IdentityProvider.ReadSetting** with the following selection.
+
+```json
+{"scope": "9007199254740993", "group": "login"}
+```
+
+The `json` field contains the snapshot as bytes, shown as Base64 in Protobuf JSON. Decode these bytes as UTF-8 JSON. Use the returned `revision` as `expectedRevision` when calling **IdentityProvider.ChangeSetting**. The fixture supports the `login` and `password` groups. When a revision is stale, fetch the current snapshot and review it before retrying.
+
+## Connect a live provider
+
+Configure the issuer and TLS trust, bind the provider to Core and grant only the needed directory or administration permissions. Keep provider credentials on the server. Verify the issuer against your sign-in configuration before enabling access. Invitations require a separate provisioning configuration and are off by default.
+
+The local directory does not perform an OIDC login, enroll a second factor or send invitations. Project scope cannot administer the directory. Test account access separately using **GetAccount** with the account's own subject.
+
+[Generated SDKs](/api-reference/plugin-sdks) · [ZITADEL provider source](https://github.com/cloud-plugin/zitadel)

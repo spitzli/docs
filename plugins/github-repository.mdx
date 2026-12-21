@@ -1,0 +1,36 @@
+---
+title: "GitHub Repository"
+description: "Resolve an approved GitHub ref to a commit and use that immutable revision for a build or export."
+---
+
+GitHub Repository lets a trusted worker read a single approved repository. Resolve a branch once and pass the resulting commit to the archive operation so that a later push cannot change the selected source.
+
+## Resolve a synthetic branch
+
+Start the [plugin sandbox](/developers/plugin-sandbox) from the Cloud checkout.
+
+```bash
+bun run plugin:dev --plugins github-repository
+```
+
+Choose the standalone action **repository.resolve**. Keep both identifiers as strings, including the repository ID above JavaScript's safe integer range.
+
+```json
+{
+  "installationID": "10001",
+  "repositoryID": "9007199254740993",
+  "reference": "main"
+}
+```
+
+The example returns the same repository ID and a 40-character `sha` consisting of the letter `a`. In **repository.archive**, replace `reference` with `commit` and use that SHA. The preview returns synthetic archive metadata. It makes no GitHub request and downloads no source code.
+
+## Admit a repository for builds
+
+1. Install a GitHub App with the necessary read access to the selected repository. Store its private key in the trusted runtime.
+2. Match the signed descriptor, release, manifest and image digest to the approved integration. Grant access to the repository in Core.
+3. Let the worker resolve the reference and request a normalized source archive using its short-lived authorization.
+
+If resolution fails, check the selected installation, repository grant and ref spelling. If resolution succeeds but extraction fails, check the archive limits. The plugin caps the download and expanded contents at 128 MiB each. Source retrieval alone provides no GitHub Actions provenance.
+
+[GitHub Repository source](https://github.com/cloud-plugin/github-repository) · [Plugin SDKs](/api-reference/plugin-sdks)

@@ -1,0 +1,39 @@
+---
+title: "Neon"
+description: "Attach an existing Neon database, inspect branch placement and choose between pooled and direct connections."
+---
+
+The Neon plugin links a project to an existing database using your workspace's Neon connection. You keep control of projects, branches, compute and data in Neon.
+
+## Try an attachment locally
+
+Start the [plugin sandbox](/developers/plugin-sandbox) from the Cloud checkout.
+
+```bash
+bun run plugin:dev --plugins neon --scenario populated
+```
+
+Run **databases.discover** with `{}`. The standalone fixture offers one example branch in `aws-eu-central-1`. Choose **databases.attach** and submit these values.
+
+```json
+{
+  "name": "Preview database",
+  "neon_project_id": "demo-eu",
+  "branch_id": "br-demo",
+  "database_name": "demo",
+  "role_name": "demo",
+  "endpoint_id": "ep-demo"
+}
+```
+
+Copy the returned `resource_id` into the **databases.branches** example. Expect the branch `br-demo`. The simulator only accepts its own inventory. The credentials preview uses a synthetic host and never returns a real connection URI.
+
+## Attach a database in your workspace
+
+1. Have an authorized workspace administrator add the Neon API key in **Workspace Connections**. Keep the key out of plugin forms and application code.
+2. Confirm that the workspace has **Connect Neon databases** enabled and a free attachment slot.
+3. Choose the Neon project, region, branch, database, role and endpoint. Use a pooled connection for normal application traffic or a direct connection when your migration tool requires it.
+
+If a branch is missing, verify that the workspace key can see its project. Revealing a connection URI requires write access. Detaching removes the project link and preserves the database and workspace connection.
+
+[Neon source](https://github.com/cloud-plugin/neon) · [Plugin SDKs](/api-reference/plugin-sdks)

@@ -15,6 +15,14 @@ The generated contract covers app lifecycle, build requests and operation replay
 
 Other REST surfaces have their own guides for [extension discovery](/api-reference/extensions), [domains](/guides/domains), [logs](/guides/logs), [file areas](/guides/storage) and [workload identities](/developers/workload-identity).
 
+## Plugin interfaces
+
+Use [extension discovery](/api-reference/extensions) to find authorized project
+reads. Use [plugin clients](/api-reference/plugin-sdks) and the
+[service index](/api-reference/plugin-contracts) for local development and
+provider integration. Provider services have a separate authorization boundary
+and do not add customer routes to the public OpenAPI document.
+
 ## Contract downloads
 
 - [REST OpenAPI](https://raw.githubusercontent.com/spitzli/docs/main/openapi/core.json)
