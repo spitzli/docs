@@ -36,6 +36,65 @@ with its fixtures. Do not expose the listeners through a public tunnel or send
 cookies, authorization headers, private keys or real customer records.
 </Warning>
 
+## Develop with live updates
+
+For an interactive example, run the following command from the Cloud
+checkout. It starts the Svelte UI and plugin workbench together.
+
+```bash
+bun run dev --port 4401 --ui-port 5173
+```
+
+Open `http://127.0.0.1:5173/lab` and `http://127.0.0.1:4401/`. For
+automatically assigned ports, use `bun run dev` and follow the printed links.
+
+1. Filter the profiles by `arm`. Stop the test VM.
+2. Change the heading in `apps/console/ui/src/routes/lab/+page.svelte`.
+   Vite updates the component while the VM stays stopped and the filter stays in place.
+3. In the workbench, reset Hetzner to `empty`. The UI shows the new
+   state and lets you create a synthetic VM.
+4. Edit a mock in `packages/sandbox/src/hetzner.ts`. A successful change
+   replaces the affected handler and starts fresh data for that group.
+   Unrelated groups keep their data.
+
+A panel update preserves your request draft. Use **Format JSON** to
+check the syntax and Ctrl+Enter or Cmd+Enter to submit the request.
+The workbench never automatically replays writes. Failed builds leave the
+previous runtime available while you check the terminal and correct the source.
+
+### Start a screen for another SDK
+
+To open an editable Stripe preview alongside the VM lab, use a second terminal.
+
+```bash
+bun run plugin:lab stripe
+```
+
+The command creates `Preview.svelte` and `fixture.ts` under
+`apps/console/ui/lab/stripe/`. Change the product name in
+the fixture and save. Edit the component to change how the response appears.
+The scratch folder is ignored by Git. Move code you want to ship into your own plugin repository. Run the same command again to reopen your files. The starter covers one
+unary method. [Choose a generated SDK ID](/api-reference/plugin-contracts)
+for a different example. Local actions without an SDK use the workbench.
+
+For your own dev server, use `bun run plugin:watch --plugins hetzner --origin http://localhost:5173`.
+To watch a trusted fixture, add `--fixture ./profiles.ts` with a default
+export from [defineSandbox](/developers/plugin-ui#mock-a-service).
+Load only your own trusted development code.
+
+### Change a contract or Rust provider
+
+Watch mode stages plugin Protobuf changes before updating existing generated
+clients. Check the terminal when a contract fails validation. Changes to
+package layouts, dependency versions or pinned schemas require a manual
+review and regeneration. Replacing an SDK can reset sandbox groups.
+
+With the [native prerequisites](#exercise-the-native-hetzner-provider)
+installed, use `bun run plugin:watch --native-source ../cloud-plugin-hetzner`
+for local Rust edits. The provider rebuilds offline. The bridge keeps its
+address and switches only when the replacement is ready. This mode executes
+the selected checkout's code. Use a trusted directory and synthetic data.
+
 ## Pick an environment
 
 | Command | Behavior |

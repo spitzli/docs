@@ -12,6 +12,9 @@ Set up the [local checkout](/quickstart) before running tests. The Rust workspac
 
 | Command | What it exercises |
 | --- | --- |
+| `bun run dev` | Svelte lab, watched mock handlers and plugin SDK generation |
+| `bun run plugin:lab stripe` | Create or reopen the Stripe UI starter and its local fixture |
+| `bun run plugins:test:watch` | Real component, mock and contract edits in a temporary copy |
 | `bun run plugin:all` | Separate local instances for the plugin catalog |
 | `bun run plugins:check` | Browser and Node SDK generation, Rust crates and Buf module consistency |
 | `bun run plugins:test` | Fixtures, typed clients, browser requests and per-plugin isolation |
