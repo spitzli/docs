@@ -1,0 +1,53 @@
+---
+title: "Dedicated VM"
+description: "Exercise the instance runner's apply, poll and delete sequence before deploying a Helm chart to a dedicated K3s VM."
+---
+
+Dedicated VM runs one instance per machine. Core sends versioned HTTP jobs to the runner, which calls the selected VM, DNS and optional bucket providers over gRPC. The development panel exposes `apply` and `delete` as local actions.
+
+## Follow one deployment
+
+```sh
+bun run plugin:dev --plugins dedicated-vm --scenario empty
+```
+
+Choose `apply` and send the same JSON five times. Each call polls one stage of the same job.
+
+```json
+{
+  "instance": "9007199254740993",
+  "job": "9007199254740994",
+  "generation": 2,
+  "host": "demo.example.test",
+  "deploy": {
+    "engine": "helm",
+    "sha256": "abababababababababababababababababababababababababababababababab"
+  },
+  "target": {
+    "vm_profile": "small",
+    "address_domain": "example.test"
+  },
+  "headers": {
+    "idempotency-key": "9007199254740993-2",
+    "x-request-id": "demo-request"
+  }
+}
+```
+
+The first four results contain status `202` and progress values `server`, `dns`, `deploy` and `health`. The fifth reports `200` and echoes generation 2. Treat the generation as part of the idempotency key. A stale generation returns `409`. A deployment engine other than Helm returns `422`.
+
+The fixture advances on each poll. It opens no SSH connection, downloads no chart and creates no machine.
+
+## Prepare a live runner
+
+1. Bind providers that can provision the requested VM profile and publish its address. Add a bucket provider only when needed.
+2. Configure SSH on the runner host, a K3s channel and a pinned Helm release with its matching archive checksum. Verify that the bootstrap tools support the selected machine architecture.
+3. Select a chart that reads the environment secret supplied by the runner. Set an HTTPS health path that returns a successful response once the application is ready.
+
+If deployment stops at `health`, check the hostname, certificate and application readiness path. A new generation can supersede an in-flight apply. Keep the runner's state and pinned SSH keys intact across restarts.
+
+<Warning>
+A live deletion removes DNS, the VM and the instance's buckets in that order. The runner reports completion after confirming absence. Investigate provider refusals such as deletion protection before retrying. Deployment-wide environment files are shared by every instance on that runner, so keep tenant-specific values out of them.
+</Warning>
+
+[Plugin sandbox](/developers/plugin-sandbox) · [Plugin SDKs](/api-reference/plugin-sdks) · [Source on GitHub](https://github.com/cloud-plugin/dedicated-vm)

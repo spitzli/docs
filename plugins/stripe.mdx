@@ -1,0 +1,40 @@
+---
+title: "Stripe"
+description: "Exercise a hosted checkout locally and prepare a Stripe test account for direct or Connect authorization."
+---
+
+The Stripe plugin manages a test catalog, checkout sessions and customer portal sessions. Its own `spitzli.stripe.v1.Billing` service handles the provider account. The separate `spitzli.billing.v1.Payment` contract lets [Billing](/plugins/billing) delegate payment operations.
+
+## Try a hosted checkout
+
+Start the [plugin sandbox](/developers/plugin-sandbox) from the Cloud checkout.
+
+```bash
+bun run plugin:dev --plugins stripe --scenario populated
+```
+
+Run **Billing.ListProducts** with `{}` to inspect the `hosted` product. Choose **Billing.Checkout** for the provider request below. **Payment.Checkout** takes a different input for a subscription in the billing ledger.
+
+```json
+{
+  "billingAccount": "10001",
+  "attemptKey": "checkout-00000001",
+  "offer": "hosted",
+  "revision": 1,
+  "invoiceCountry": "DE",
+  "buyerKind": "BUYER_KIND_CONSUMER"
+}
+```
+
+The first session has ID `cs_sandbox_1` and an inert URL under `example.invalid`. The fixture makes no Stripe requests. Try the `payment-failed` scenario to exercise the checkout error screen. Use `past-due` to test an unpaid session.
+
+## Connect a Stripe test account
+
+1. Prepare an isolated PostgreSQL inbox and apply the Stripe repository's migrations in order.
+2. For a direct account, bind its test key. For Connect, use the platform test key, development client ID and intended Standard account. Register the exact callback URL and complete consent in the same browser.
+3. Configure an account-specific webhook signing secret, approved return URLs, test customers and prices. Keep the credentials in the trusted runtime.
+4. Verify a signed test event and reconcile a test checkout before enabling customer access.
+
+The source release accepts Stripe test keys only. A healthy inbox alone cannot confirm account authorization. On a stale price or settings revision, reload the catalog and configuration before starting a new attempt.
+
+[Stripe source](https://github.com/cloud-plugin/stripe) · [Plugin SDKs](/api-reference/plugin-sdks)

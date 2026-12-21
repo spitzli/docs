@@ -24,6 +24,32 @@ Apply Core migration 47 with `server migrate` before starting the API. Enable th
 
 The policy persists in PostgreSQL and rejects writes that would assign a workspace to an individual account. Set the same value on all API replicas before restarting them. A configuration that disagrees with the stored policy fails at startup. Changing an existing policy requires a planned database administration operation. Use a dedicated product portal for organization-only onboarding. The standard Console login currently expects personal-workspace bootstrap.
 
+## Provision a SaaS tenant
+
+A dedicated portal can enable SaaS provisioning for new organizations.
+Core records the organization and its provisioning job together. The
+operator chooses a Helm package, Compose file or infrastructure-as-code
+bundle and pins the exact artifact and plugin manifests. The SaaS worker
+hands the bundle to a local deployment service. Repeating the same order
+returns the current provisioning state for the original organization.
+
+Declare `saas: true` in each selected tenant plugin manifest. A missing
+declaration or `saas: false` rejects the SaaS configuration. The installation
+also checks its configured identity plugins and read extensions. Review
+tenant isolation and permissions separately for each provider.
+
+Operators can upload a bundle or reuse a stored digest, select a runner and
+plugins, then activate the resulting version. PostgreSQL keeps each version
+with its artifact. Changing the active version affects new orders. Jobs
+already accepted keep their original plan. A previous version can be
+reactivated. Disabling provisioning keeps organization creation available.
+Runner credentials and local paths stay in the deployment configuration.
+
+The [reference adapter](https://github.com/spitzli/cloud/tree/main/examples/saas)
+includes Helm, Docker Compose and OpenTofu execution paths. The local
+deployment smoke test covers Compose. Hosted availability depends on the
+operator's configured engine, infrastructure and isolation policy.
+
 ## Provide source for the deployed build
 
 A Core distribution includes the exact source archive, pinned plugin
@@ -35,10 +61,10 @@ Link to the source offer from the service's public entry points.
 
 Package the source and applicable notices separately for any other
 images you release, such as a custom login image or the Workbench.
-See the [component license map](https://github.com/spitzli/cloud/blob/feat/refactor/LICENSING.md).
+See the [component license map](https://github.com/spitzli/cloud/blob/main/LICENSING.md).
 
 ## Choose a provider profile
 
 The reference fixture runs locally with disposable state. The Docker and Kubernetes providers exercise real workload reconciliation locally. Kubernetes routing, TLS, tenant isolation and real production build admission require qualification on the deployment that will serve users.
 
-See the [example deployment YAML](https://github.com/spitzli/cloud/blob/feat/refactor/cloud.example.yml) and the [local test profiles](/developers/local-development).
+See the [example deployment YAML](https://github.com/spitzli/cloud/blob/main/cloud.example.yml) and the [local test profiles](/developers/local-development).

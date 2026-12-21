@@ -6,7 +6,7 @@ description: "Declare the namespace, descriptor digest, permission and transport
 
 Use a `proto3` package ending in a positive version such as `example.projectstatus.v1`. Reserved Core packages are unavailable to extensions. The descriptor set declares one service with one unary RPC. The request has a single `project` field of type `spitzli.cloud.v1.ProjectId`. Request and response messages belong to the extension package.
 
-The checked-in [Project Status manifest](https://github.com/spitzli/cloud/blob/feat/refactor/examples/m5-project-status/manifest.yml) declares these fields:
+The checked-in [Project Status manifest](https://github.com/spitzli/cloud/blob/main/examples/m5-project-status/manifest.yml) declares these fields:
 
 | Field | Current behavior |
 | --- | --- |
@@ -17,6 +17,7 @@ The checked-in [Project Status manifest](https://github.com/spitzli/cloud/blob/f
 | `permission` | Namespaced permission ending in `.read`. |
 | `rest` | GET route under `/v1/projects/{project_id}/extensions/{namespace}/`. The path supplies the project ID. |
 | `websocket` and `mcp` | Namespaced operation and tool names. Each receives the project under `{"project":{"value":"PROJECT_ID"}}`. |
+| `saas` | Set to `true` for [SaaS installations](/developers/self-hosting). Omission or `false` disables eligibility. |
 | `private` | When true, callers without access receive the normal unknown-route or unknown-tool response. |
 | `configuration` and `ui` | Optional typed settings and approved labels for [declarative UI slots](/developers/plugin-configuration). |
 

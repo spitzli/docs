@@ -1,0 +1,39 @@
+---
+title: "App Domains"
+description: "Reserve an application hostname, test a TXT ownership challenge and distinguish verification from live routing."
+---
+
+App Domains manages hostname reservations for an application. A custom hostname needs proof of DNS control. After verification, the selected hosting provider still needs to reconcile the route and any required TLS configuration.
+
+## Exercise a custom hostname
+
+```sh
+bun run plugin:dev --plugins app-domains --scenario empty --scope project:42
+```
+
+Open the local panel, choose `claim` and send the following request.
+
+```json
+{ "kind": "custom", "hostname": "app.example.test" }
+```
+
+The result contains a string ID, status `awaiting_dns` and a TXT challenge for `_spitzli-verify.app.example.test`. Copy the ID into `verify`. A fresh empty sandbox issues the following first ID.
+
+```json
+{ "id": "9007199254740993" }
+```
+
+The fixture removes the challenge and returns `routing_pending`. Use `list` with `{}` to inspect the reservation or `remove` with the same ID to release it. A duplicate claim returns `AlreadyExists`. Keep IDs as strings.
+
+The local adapter accepts custom names under `.test` and simulates TXT verification. It publishes no records, routes or certificates. A managed claim such as `{"kind":"managed","slug":"store","zone":"space"}` skips the TXT challenge and enters `routing_pending`.
+
+## Activate routing
+
+1. Select the hosting binding for the installation and verify it advertises `domain_routes`. The [Kubernetes provider](/plugins/kubernetes) implements the corresponding route service.
+2. Configure DNS resolution and choose routing mode. Use `reservations_only` when you need reservation and ownership checks without a route worker.
+3. For a live custom claim, publish the exact TXT name and value returned by the host. Wait until the configured resolver sees it, then verify the claim.
+4. Confirm route and TLS readiness before sending traffic to the hostname.
+
+If verification stalls, check the authoritative zone and any automatic suffix added by its DNS editor. If a verified hostname stays pending, inspect the selected hosting instance and route worker. Before reassigning a live name, confirm the previous route has been withdrawn.
+
+[Plugin sandbox](/developers/plugin-sandbox) · [Plugin SDKs](/api-reference/plugin-sdks) · [Source on GitHub](https://github.com/cloud-plugin/app-domains)

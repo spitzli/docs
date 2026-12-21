@@ -1,0 +1,134 @@
+---
+title: "Plugin SDKs"
+description: "Call a local service from Connect-Web, Node.js or Rust and distinguish provider RPCs from public Cloud APIs."
+---
+
+Use [the Cloud SDK](/developers/sdks) for applications, projects and
+operations. Use the plugin SDKs to exercise a local fixture or implement
+an approved service integration. [Extension discovery](/api-reference/extensions)
+lists the tools a specific caller can invoke through Core.
+
+<Note>
+The packages on this page refer to the development workspace. Check the
+registry and the version accepted by your host before installing a released
+package. A generated service descriptor grants no access to a provider.
+</Note>
+
+## Select the right import
+
+| Entry point | Purpose |
+| --- | --- |
+| `@spitzli/plugin` | Host context, typed service selection and fixture definitions |
+| `@spitzli/sandbox` | Development-only handlers and an in-process transport |
+| `@spitzli/hetzner` | Protobuf messages and the `VirtualMachines` service descriptor |
+| `@spitzli/hetzner/node` | Native gRPC client factory for Node.js |
+| `spitzli-hetzner` | Rust crate with tonic clients and generated message types |
+| `@spitzli/ui/plugin` | Isolated project page bridge and browser helpers |
+
+[Find a package and its services](/api-reference/plugin-contracts). Local
+actions, HTTP runners and UI-only tools may have no corresponding RPC.
+Use their [plugin guides](/developers/plugin-catalog) for the correct interface.
+
+## Connect-Web
+
+Start the [local plugin sandbox](/developers/plugin-sandbox#use-your-own-ui)
+on port 4400 with your UI origin allowed. Run this code in the local UI.
+
+```ts
+import { createClient } from "@connectrpc/connect"
+import { createConnectTransport } from "@connectrpc/connect-web"
+import { VirtualMachines } from "@spitzli/hetzner"
+
+const transport = createConnectTransport({
+  baseUrl: "http://127.0.0.1:4400/p/hetzner"
+})
+const vm = createClient(VirtualMachines, transport)
+const catalog = await vm.listProfiles({}, { timeoutMs: 5000 })
+console.log(catalog.defaultProfile)
+```
+
+The example prints `small` in the populated mock. The `/p/hetzner`
+prefix selects a sandbox instance. Deployment UIs obtain their client from
+a trusted host. Keep provider credentials and private listeners off the
+browser network path.
+
+## Node.js
+
+Copy the **gRPC** origin for the selected plugin from the workbench to
+`LOCAL_GRPC_URL`. Use the printed HTTP/2 origin, including its port.
+Run the following as an ES module in the workspace with Node.js 24.
+
+```js
+import { createClients } from "@spitzli/hetzner/node"
+
+const baseUrl = process.env.LOCAL_GRPC_URL
+if (!baseUrl) throw new Error("Set LOCAL_GRPC_URL to the local gRPC origin")
+const { virtualMachines } = createClients({ baseUrl, defaultTimeoutMs: 5000 })
+const { profiles } = await virtualMachines.listProfiles({})
+console.log(profiles.map(profile => profile.name))
+```
+
+The factory shares one transport across the services in the package.
+For example, `@spitzli/stripe/node` returns `billing` for Stripe's own
+catalog and checkout service and `payment` for its billing-provider
+contract. The separate `@spitzli/billing` package manages billing policy,
+accounts, plans and metering. Do not select services by short name alone.
+
+## Rust
+
+The equivalent Rust consumer lives in `tools/plugin-dev/rust-smoke`.
+Run it from the Cloud checkout with the same gRPC address.
+
+```bash
+cargo run --locked --manifest-path tools/plugin-dev/rust-smoke/Cargo.toml -- "$LOCAL_GRPC_URL"
+```
+
+The program expects a loopback address. It requests the catalog and
+checks that the response contains the `small` profile. A minimal call
+inside an async application looks like this.
+
+```rust
+use spitzli_hetzner::{CatalogRequest, VirtualMachinesClient};
+
+async fn list(url: String) -> Result<(), Box<dyn std::error::Error>> {
+    let mut vm = VirtualMachinesClient::connect(url).await?;
+    let catalog = vm.list_profiles(CatalogRequest {}).await?.into_inner();
+    println!("{}", catalog.default_profile);
+    Ok(())
+}
+```
+
+## Messages, errors and retries
+
+Preserve decimal identifiers such as `"9007199254740993"` as strings.
+In TypeScript, use `bigint` for generated 64-bit integer fields when the
+descriptor requires it. The workbench accepts Protobuf JSON and converts
+decimal strings to typed fields. For Billing's JSON envelope the workbench
+encodes the input object into `inputJson` and decodes `resultJson`.
+
+| Connect result | What to do in the UI |
+| --- | --- |
+| `PermissionDenied` | Stop the operation and explain which access is needed. |
+| `Unavailable` | Keep the user's input and offer a retry for safe reads. |
+| `ResourceExhausted` | Back off and respect provider retry guidance. |
+| `Aborted` or `FailedPrecondition` | Read the current revision or resource state before trying again. |
+| `Unimplemented` | Check the selected contract and fixture coverage. |
+
+A timeout may leave a write's outcome unknown. Read the resulting resource
+and reuse the original operation or attempt key with identical input when
+the contract supports retries. Never retry a purchase under a fresh key
+just because the response was lost.
+
+## Build and check the packages
+
+```bash
+bun run plugins:check
+bun run plugins:test
+bun run plugins:pack
+cargo package --locked --workspace --manifest-path sdk/rust/Cargo.toml
+```
+
+Use a clean checkout for Cargo packaging. The npm check produces tarballs
+and an integrity manifest in `target/plugin-sdks/` and tests a separate
+offline consumer. The crate archives appear under `sdk/rust/target/package/`.
+These commands do not publish packages.

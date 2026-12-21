@@ -1,0 +1,37 @@
+---
+title: "Protected Archives"
+description: "Create a short-lived project export and check job completion, transfer access and expiry."
+---
+
+Protected Archives prepares private exports of committed source, project inventory, dedicated PostgreSQL data, completed build logs or structured diagnostics. A source archive excludes Git history and runtime volumes. A PostgreSQL logical export captures a snapshot of data and cannot provide point-in-time recovery.
+
+## Generate a sample report
+
+From the Cloud checkout, start the [plugin sandbox](/developers/plugin-sandbox).
+
+```bash
+bun run plugin:dev --plugins archives --scenario populated
+```
+
+Run **archives.sources** with `{}` to find the report source. Select **archives.create** and submit the following request.
+
+```json
+{
+  "request_id": "11111111-1111-4111-8111-111111111111",
+  "kind": "report",
+  "source_id": "42",
+  "retention_seconds": 3600
+}
+```
+
+Use the returned `resource.id` as `resource_id` in **archives.generate**, then **archives.status**. The fixture completes immediately. Expect `state` to be `ready` and `job.state` to be `completed`. **archives.download** returns a simulated transfer descriptor only. There is no file to retrieve.
+
+## Export from an installation
+
+1. Confirm that the project has the export feature and access to the intended source. Database exports require an authorized read-only role.
+2. Choose a retention period of at most 24 hours. Generate the export and wait for the job to complete.
+3. Download through the authenticated transfer before expiry. Treat the result as sensitive, especially when it contains build logs.
+
+If submission times out, preserve the original request ID and idempotency key on retry. Expiry blocks downloads. Deletion is a separate action. If a completed job cannot be downloaded, recheck both source permission and remaining access time.
+
+[Archives source](https://github.com/cloud-plugin/archives) · [Plugin SDKs](/api-reference/plugin-sdks)

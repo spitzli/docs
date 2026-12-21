@@ -1,0 +1,42 @@
+---
+title: "Docker"
+description: "Exercise container deployment and observation with the Docker hosting contract and test a workload log viewer."
+---
+
+Docker provides the `Container` and `WorkloadLogs` services. Use `@spitzli/docker` for the provider-facing contract. For project actions such as changing memory or stopping an app, see [Hosting](/plugins/hosting).
+
+## Deploy a local fixture
+
+```sh
+bun run plugin:dev --plugins docker --scope project:42
+```
+
+Open the printed address. Run `Container.Observe` with `{"project":"42","resource":"web"}` to see the initial absent state. Choose `Container.Ensure` and submit the following payload.
+
+```json
+{
+  "project": "42",
+  "resource": "web",
+  "operation": "demo-deployment-01",
+  "generation": 1,
+  "image": "local/demo:v1",
+  "replicas": 1,
+  "http": { "port": 8080, "readinessPath": "/health" }
+}
+```
+
+Repeat `Observe`. The fixture reports `READY` at generation 1. It records the generation in memory without pulling an image or opening a Docker socket.
+
+For a log viewer, request `WorkloadLogs.ReadRuntimeLogs` with the same project and resource. The populated scenario streams a sample line, `Ready on port 8080`. The empty scenario ends the stream without a line. Handle both outcomes in the UI.
+
+## Connect a Docker host
+
+1. Choose the `docker-remote` distribution profile. Configure a dedicated provider identity and its persistent state database.
+2. Grant the provider process access to the intended Docker socket. Keep the socket and database connection details away from projects and frontend applications.
+3. Bind Core to the matching provider instance. Check `InspectCapabilities` before assigning a workload. Authorize log access separately because application output can contain customer data.
+
+A live ensure can start containers, consume resources and expose application traffic. If an operation times out, observe the same project, resource and generation before submitting another deployment. Check socket permissions and image availability when the allocation does not become ready.
+
+Docker does not register `DomainRoutes`. Choose a hosting provider with that capability for [App Domains](/plugins/app-domains) routing.
+
+[Plugin sandbox](/developers/plugin-sandbox) · [Plugin SDKs](/api-reference/plugin-sdks) · [Source on GitHub](https://github.com/cloud-plugin/docker)

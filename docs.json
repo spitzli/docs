@@ -44,6 +44,72 @@
         ]
       },
       {
+        "tab": "Plugins",
+        "groups": [
+          {
+            "group": "Explore",
+            "pages": [
+              "developers/plugin-catalog"
+            ]
+          },
+          {
+            "group": "Deploy applications",
+            "pages": [
+              "plugins/hosting",
+              "plugins/docker",
+              "plugins/kubernetes",
+              "plugins/dedicated-vm",
+              "plugins/hetzner",
+              "plugins/lumaserv-compute"
+            ]
+          },
+          {
+            "group": "Code and domains",
+            "pages": [
+              "plugins/github-repository",
+              "plugins/buildkit",
+              "plugins/app-domains",
+              "plugins/cloudflare"
+            ]
+          },
+          {
+            "group": "Data and storage",
+            "pages": [
+              "plugins/neon",
+              "plugins/postgres",
+              "plugins/object-storage",
+              "plugins/archives",
+              "plugins/rabbitmq"
+            ]
+          },
+          {
+            "group": "Identity and payments",
+            "pages": [
+              "plugins/zitadel",
+              "plugins/billing",
+              "plugins/stripe"
+            ]
+          },
+          {
+            "group": "Content and messages",
+            "pages": [
+              "plugins/managed-cms",
+              "plugins/mail",
+              "plugins/mail-relay",
+              "plugins/discord"
+            ]
+          },
+          {
+            "group": "Examples",
+            "pages": [
+              "plugins/project-status",
+              "plugins/echo-demo",
+              "plugins/release-checklist"
+            ]
+          }
+        ]
+      },
+      {
         "tab": "Developers",
         "groups": [
           {
@@ -57,10 +123,13 @@
             ]
           },
           {
-            "group": "Extensions",
+            "group": "Build plugins",
             "pages": [
+              "developers/cli",
+              "developers/create-a-plugin",
+              "developers/plugin-sandbox",
+              "developers/plugin-ui",
               "developers/plugins",
-              "developers/plugin-catalog",
               "developers/plugin-manifest",
               "developers/plugin-configuration",
               "developers/project-status",
@@ -91,6 +160,13 @@
             ]
           },
           {
+            "group": "Plugin interfaces",
+            "pages": [
+              "api-reference/plugin-sdks",
+              "api-reference/plugin-contracts"
+            ]
+          },
+          {
             "group": "Cloud and storage endpoints",
             "openapi": {
               "source": "/openapi/core.json",
@@ -105,7 +181,7 @@
     "links": [
       {
         "label": "Core source",
-        "href": "https://github.com/spitzli/cloud/tree/feat/refactor"
+        "href": "https://github.com/spitzli/cloud/tree/main"
       },
       {
         "label": "Docs source",
@@ -120,7 +196,7 @@
   },
   "footer": {
     "socials": {
-      "github": "https://github.com/spitzli/cloud/tree/feat/refactor"
+      "github": "https://github.com/spitzli/cloud/tree/main"
     }
   },
   "contextual": {

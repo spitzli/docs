@@ -1,0 +1,61 @@
+---
+title: "Cloudflare"
+description: "Test DNS changes and R2 bucket creation locally, then choose the permissions and ownership boundaries for each provider."
+---
+
+The `cloudflare` plugin manages DNS records, optional proxying and tunnels. The `r2` plugin manages buckets. Give each service the access needed for its own resources.
+
+## Test a DNS change
+
+```sh
+bun run plugin:dev --plugins cloudflare --scenario empty
+```
+
+Open the printed panel and run `Dns.EnsureRecord`.
+
+```json
+{
+  "installationId": "9007199254740993",
+  "name": "blog",
+  "type": "CNAME",
+  "content": "www.example.test",
+  "proxied": true
+}
+```
+
+Run `Dns.ListRecords` with the same `installationId`. Expect a `blog` CNAME pointing to `www.example.test`. Resetting the scenario clears the change. The simulator handles address and record operations locally. Its proxy flag does not route traffic through Cloudflare.
+
+## Connect a zone
+
+1. Select the zone and an address suffix within it. Choose a stable owner identifier and prefix for generated names.
+2. Create a zone-scoped token with Zone Read and DNS Edit. Store it on the host. Grant Cloudflare Tunnel Edit on the account only if you enable tunnels.
+3. Enable `records` for extra records or `proxy` for proxied A, AAAA and CNAME records. The address capability handles A and optional AAAA records. Use automatic TTL for proxied records.
+
+If a tunnel conflicts with an existing address, check for A or AAAA records at the proposed tunnel CNAME. Keep connector tokens out of logs and UI state. A change of owner, zone or account can make old records and tunnels hard to find. Complete cleanup under the original binding before switching.
+
+## R2
+
+Use `@spitzli/r2` and a separate Cloudflare account binding. The live provider creates buckets in the EU jurisdiction with a western Europe location hint. It identifies ownership by the exact generated bucket name. Use a dedicated account and keep its prefix stable.
+
+```sh
+bun run plugin:dev --plugins r2 --scenario empty
+```
+
+Run `Buckets.EnsureBucket`.
+
+```json
+{
+  "installationId": "9007199254740993",
+  "name": "media"
+}
+```
+
+Expect `dev-9007199254740993-media` with a synthetic endpoint. Repeat the request and call `ListBuckets` with the installation ID. The list still contains one bucket. The local fixture implements bucket operations only.
+
+For live provisioning, grant Workers R2 Storage Write. Issuing bucket credentials also requires Account API Tokens Write. A credential is shown once and repeating creation rotates it.
+
+<Warning>
+Live deletion of a non-empty bucket can install a one-day expiry rule. Confirm retention requirements before deletion and check the bucket list until removal completes. The sandbox removes its in-memory entry immediately.
+</Warning>
+
+[Plugin sandbox](/developers/plugin-sandbox) · [Plugin SDKs](/api-reference/plugin-sdks) · [Source on GitHub](https://github.com/cloud-plugin/cloudflare)

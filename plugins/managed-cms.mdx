@@ -1,0 +1,39 @@
+---
+title: "Managed CMS"
+description: "Find a project site, preview a draft and exercise a local content edit without publishing a page."
+---
+
+Managed CMS lets authorized project members work with pages, drafts and media for a connected site. Before editing a real site, check the selected project and site name. Saving a draft and publishing it are separate decisions.
+
+## Try a sample site
+
+Use an authorized Cloud checkout with the Managed CMS example available. Follow the [plugin sandbox setup](/developers/plugin-sandbox) and start the panel.
+
+```sh
+bun run plugin:dev --all --scope project:42
+```
+
+Open the printed local URL and choose **Managed CMS**. In the **populated** scenario, run **cms.instances** with `{}`. Look for **Example site** in the ready state. Select **cms.read** and enter this request.
+
+```json
+{"path":"/pages/demo"}
+```
+
+The result is `{"title":"Example page"}`. The preview contains one sample page. Other paths return a missing-page error.
+
+## Practice a draft edit
+
+1. Select **cms.write** and choose **Load example**. Run the supplied request to begin the sample transfer.
+2. Copy the object inside `example` from the response into the request field. Run it to append the sample content.
+3. Repeat with the next `example` object to commit the edit. Expect `{"saved":true}`.
+4. Read `/pages/demo` again. The title now reads **Draft**. Reset the scenario to restore the original example.
+
+A failed transfer can mean the steps were run out of order or the sample content changed. Begin again with **Load example**. In **read-only** mode a write should fail while the sample page remains readable.
+
+## Before editing real content
+
+Ask the operator to confirm that the correct site is connected and that your project role permits editing. If the editor opens but a change is denied, check the site's own permissions too. Review a draft in preview before publishing.
+
+The local actions use disposable data. They cannot provision a live site, upload real media or publish a page. Keep customer content and credentials out of these examples.
+
+[How local actions differ from generated SDKs](/api-reference/plugin-sdks)

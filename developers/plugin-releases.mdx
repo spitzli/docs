@@ -9,3 +9,55 @@ Run `just bundle-extension` from the Cloud checkout for the [Project Status exam
 Core tracks manifest approval and provider instance state. An active approved instance accepts authorized requests. Draining stops new reads from selecting the instance, while admitted calls can finish. Remove an instance after draining or disabling it.
 
 A compatible upgrade increases the manifest version and keeps the same descriptor digest, transport bindings, permission, visibility, configuration message and UI metadata. The operator can retire the previous approval or restore it for rollback. Core does not automatically grant the extension action to users during an upgrade.
+
+## Release a plugin and its clients
+
+An implementation release, a generated SDK update and an installation
+approval are separate decisions. For example, changing a VM provider's
+reconciliation logic can require a new provider version while leaving the
+wire contract unchanged.
+
+1. Compare the new manifest and Protobuf with the approved revision. Check
+   compatibility, required permissions, settings and the rollback path.
+2. Run the plugin's locked build and integration tests. If the repository
+   uses release-please, review its proposed version and changelog. Confirm
+   the same version appears in each manifest and local Cargo package.
+3. Build the release using that repository's approved workflow. Review the
+   tag and artifact digests. A source tag alone provides no evidence of an
+   accepted image, deployment or installation.
+4. For a contract change, update the Cloud source references, regenerate
+   the affected clients and run the [SDK checks](/api-reference/plugin-sdks#build-and-check-the-packages).
+   The plugin client workspace tracks one coordinated version. The
+   implementation repositories have their own versions.
+5. Test the new revision against an allowed project and a denied project.
+   Check the previous release before retiring it. Keep the prior manifest,
+   descriptor, settings revision and artifacts available for rollback.
+
+### Rehearse locally
+
+Use a Cloud checkout with the reviewed plugin contracts. Run the generators
+on a clean branch and inspect the resulting diff before opening a change.
+
+```bash
+bun run plugins:generate
+bun install --ignore-scripts
+bun run plugins:check
+bun run plugins:test
+bun run cli:check --all-labs
+bun run plugins:pack
+bun run plugins:release plan
+```
+
+The last command reads the local Git history and reports a proposed SDK
+version. Empty output means there is no releasable SDK change since the
+last version update. The workbench's **Release plan** shows local preparation
+for a repository revision when data is available. It cannot publish a
+package, enable a runner or change a live installation.
+
+
+The CLI check uses Playwright Chromium to open each generated SDK starter
+outside the Core checkout. It starts with a fresh development kit. The
+workbench tests exercise advertised methods with Connect-Web and Node
+gRPC. A declared method without a mock must return `UNIMPLEMENTED`.
+Check [contract coverage](/api-reference/plugin-contracts) for the available
+methods before relying on a fixture in a UI test.

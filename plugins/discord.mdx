@@ -1,0 +1,39 @@
+---
+title: "Discord"
+description: "Preview a project notice and its empty or denied states using synthetic data in an authorized local workspace."
+---
+
+The Discord preview shows a project notice. Use it to design how an informational message appears and how the page behaves when no notice is available. The preview cannot send a message to Discord, connect a server or verify channel permissions.
+
+## Open the preview
+
+1. Use an authorized Cloud checkout with the Discord example available. Follow the [plugin sandbox setup](/developers/plugin-sandbox).
+2. Start the panel for project 42 and open the local address it prints.
+
+   ```sh
+   bun run plugin:dev --all --scope project:42
+   ```
+
+3. Select **Discord** and choose **Read**. Run an empty JSON object.
+
+   ```json
+   {}
+   ```
+
+The populated example returns the selected project, an informational notice and its severity.
+
+```json
+{
+  "project": "42",
+  "notice": "Example notice",
+  "severity": "SEVERITY_INFO"
+}
+```
+
+## Check missing notices and denied access
+
+Switch to **empty** and run **Read** again. The notice is an empty string. Hide the message area or show a quiet empty state. Switch to **permission-denied** to check that the previous notice disappears when the read fails.
+
+If Discord is absent from the selector, check whether this workspace includes the preview. No bot token, webhook URL or Discord sign-in is needed. Keep those values out of the panel.
+
+**Read** is a local preview action. See [plugin SDKs](/api-reference/plugin-sdks) for the distinction between local actions and generated RPCs.

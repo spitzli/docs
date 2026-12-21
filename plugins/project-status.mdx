@@ -1,0 +1,33 @@
+---
+title: "Project Status"
+description: "Display an operator-selected project notice and test its permission boundary with a generated Connect client."
+---
+
+Use Project Status for a short label such as “Maintenance until 18:00 UTC”. The operator chooses the text. A label of `ready` says nothing about workload health or current uptime.
+
+## Read the status of project 42
+
+Start the [local plugin sandbox](/developers/plugin-sandbox) from the Cloud workspace.
+
+```sh
+bun run plugin:dev --plugins project-status --scope project:42 --scenario populated
+```
+
+Open the printed URL, choose **ProjectStatus.GetStatus** and run the request below.
+
+```json
+{"project": {"value": "42"}}
+```
+
+Expect `{"status":"ready"}`. Change the project to `"43"` to exercise the permission-denied view. Keep the ID as a decimal string. Switch to **empty** to test a blank label. Protobuf JSON can omit the default empty string, so handle a missing `status` field as well.
+
+## Install the project tool
+
+1. Verify the release checksums and install the matching provider, manifest and descriptor together.
+2. Bind the provider through a private connection. Keep its service token in a secret store and configure the matching reference in Core.
+3. Set `status_label` and enable the installation. Grant `example.projectstatus.v1.status.read` on the intended projects.
+4. Open **Project status** in a permitted project's tools and check that the label matches the announcement.
+
+One provider instance serves its configured label to all projects that can read it. Use separate installations for different audiences. If you see “No status configured”, check the selected installation's label and fallback. If the tool is missing, verify the project grant before changing the label.
+
+[Generated SDKs](/api-reference/plugin-sdks) · [Project Status source](https://github.com/cloud-plugin/project-status)

@@ -1,0 +1,37 @@
+---
+title: "Object Storage"
+description: "Inspect private buckets and preview a retention policy before changing object lifetimes."
+---
+
+Use Object Storage for private application buckets, restricted application keys and authenticated browser transfers. A bucket belongs to a project and environment.
+
+## Preview a lifecycle policy
+
+Launch the [plugin sandbox](/developers/plugin-sandbox) from the Cloud checkout.
+
+```bash
+bun run plugin:dev --plugins object-storage --scenario populated
+```
+
+Choose the standalone action **lifecycle.preview**. Use **Run request** to compare the current policy with a proposed 30-day expiration for current objects.
+
+```json
+{
+  "resource_id": "00000000-0000-4000-8000-000000000001",
+  "policy": { "expire_current_days": 30 }
+}
+```
+
+Expect an empty `current` policy and the supplied rule under `proposed`. Run **buckets.view** with just the same `resource_id` to confirm that the bucket still has revision 1. The fixture tracks metadata in memory. It never writes to S3.
+
+## Configure provider access
+
+1. Prepare private PostgreSQL metadata storage and an approved S3 and IAM connection for the runtime.
+2. Grant the project access, then create a bucket for the intended environment. Issue a restricted application key only to a workload that needs it.
+3. Review current and noncurrent version retention separately before applying a lifecycle rule. Applying expiration rules can remove objects.
+
+When rotating a key, verify the new key in the application before revoking the old one. Deactivation retains completed objects and versions. Purging is a separate destructive operation.
+
+If an upload response is lost, reconcile the transfer before repeating it. Use a verified full-object checksum for integrity checks. An ETag can represent a multipart upload.
+
+[Object Storage source](https://github.com/cloud-plugin/object-storage) · [Plugin SDKs](/api-reference/plugin-sdks)

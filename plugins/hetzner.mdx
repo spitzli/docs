@@ -1,0 +1,63 @@
+---
+title: "Hetzner"
+description: "Build a VM profile picker, test provisioning states and configure Hetzner Cloud and DNS as separate providers."
+---
+
+Use `hetzner` for virtual machines and `hetzner-dns` for records in a primary DNS zone. A VM profile ties a server type to an image and a location. The same profile name can appear in many offerings.
+
+## Try a profile picker
+
+Start a sandbox in the Cloud checkout and open the local address it prints.
+
+```sh
+bun run plugin:dev --plugins hetzner --scenario empty
+```
+
+Run `VirtualMachines.ListProfiles` with `{}`. The empty scenario keeps three sample profiles, including `arm` for an ARM64 server. Show the default selection, location and disk size alongside the profile name. The sample prices and capacity are synthetic.
+
+Run `VirtualMachines.Ensure` with the following input, then use `Observe` with the same installation ID.
+
+```json
+{
+  "installationId": "9007199254740993",
+  "profile": "arm"
+}
+```
+
+Expect a running VM with the `arm` profile. Use the `provisioning` scenario to exercise a pending state. The [native sandbox](/developers/plugin-sandbox) also runs the Rust provider against a local Hetzner simulator. Its separate catalog contains `small` and `medium`.
+
+## Prepare a live installation
+
+1. Choose a dedicated Hetzner project. Configure its API token through the host's secret store. Keep both provider credentials and SSH material out of browser code.
+2. Assign a unique, stable owner and a resource name prefix. Configure a cloud-init bootstrap file, approved images and EU locations. Set a default profile before provisioning.
+3. Enable `catalog` to expose configured profiles and their current prices. Check `Inspect` before showing optional controls for power, resizing, backups, snapshots, firewalls, volumes or metrics.
+
+Changing a profile leaves existing VMs at their current size. For an explicit resize, stop the VM and select a profile in the same location. If creation times out, observe the existing resource before requesting another one.
+
+<Warning>
+Restoring a snapshot rebuilds the VM. Disabling backups removes Hetzner backup images. Deleting a VM can also remove its owned volumes, firewall and SSH key. Check ownership and deletion protection first.
+</Warning>
+
+## Hetzner DNS
+
+Use `@spitzli/hetzner-dns` with a separate binding for the project that holds the managed zone. Address records are enabled by default. Enable `records` to manage additional record sets. Leave proxy and tunnel controls hidden for this provider.
+
+```sh
+bun run plugin:dev --plugins hetzner-dns
+```
+
+Call `Dns.EnsureAddress` with the following input.
+
+```json
+{
+  "installationId": "9007199254740993",
+  "hostLabel": "shop",
+  "publicIpv4": "192.0.2.7"
+}
+```
+
+The fixture returns `shop.example.test`. Setting `proxied` to `true` produces a failed precondition. No DNS query leaves the sandbox.
+
+On a live zone, check the project, owner labels and record comments if a change is refused. Keep ownership markers intact. Address cleanup finds all matching A and AAAA sets, including those created before a hostname change.
+
+[Plugin sandbox](/developers/plugin-sandbox) · [Plugin SDKs](/api-reference/plugin-sdks) · [Source on GitHub](https://github.com/cloud-plugin/hetzner)

@@ -1,0 +1,40 @@
+---
+title: "Release Checklist"
+description: "Build a browser-only project tool and test checkboxes, progress and reset behavior in the local panel."
+---
+
+Release Checklist is a personal reminder shown in a project's tools. Its three steps cover deployment configuration, the latest build and reachability. Checking a box records your own assessment. It does not run a build, probe the application or approve a release.
+
+For a new independent SvelteKit page, use [the plugin CLI](/developers/cli#create-and-test-a-standalone-page). The template provides the checklist, Vite hot reload and a Bun build that produces a single HTML artifact.
+
+## Try the checklist
+
+In the Cloud workspace, start the [plugin sandbox](/developers/plugin-sandbox).
+
+```sh
+bun run plugin:dev --plugins release-checklist --scope project:42
+```
+
+Run **checklist.view** with `{}`. The initial result has three unchecked steps. Choose **checklist.toggle** and run the following request.
+
+```json
+{"index":0,"checked":true}
+```
+
+The first step becomes checked. The result reports `completed` as `1` and `total` as `3`. Repeating the request leaves the count at one. Use indices `0` through `2`. Run **checklist.reset** with `{}` to clear the preview.
+
+## Register the browser page
+
+1. In the standalone [Release Checklist repository](https://github.com/cloud-plugin/release-checklist), install the pinned dependencies and build the page.
+
+   ```sh
+   bun install --frozen-lockfile
+   bun run build
+   ```
+
+2. Keep the generated `manifest.json` and `index.html` together. The manifest pins the page digest. Rebuild both files after editing the page.
+3. Have the operator register the release and enable it for the intended projects. Open **Release checklist** from the project's tools.
+
+The installed checklist keeps its state in the browser page. Reloading can clear it. Store any required release evidence in your team's release system. The sandbox actions are preview controls for this page. There is no checklist backend or generated checklist RPC client.
+
+[How generated SDKs work](/api-reference/plugin-sdks)

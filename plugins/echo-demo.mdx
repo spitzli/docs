@@ -1,0 +1,39 @@
+---
+title: "Echo Demo"
+description: "Exercise a project-scoped action, a note panel and explicit deletion with disposable local data."
+---
+
+Echo Demo is a small example for developers building an action-based plugin. Use it to check how your interface shows a response, a validation error and a destructive action. Use synthetic text only.
+
+## Check the project response
+
+Run the [local plugin sandbox](/developers/plugin-sandbox) from the Cloud workspace.
+
+```sh
+bun run plugin:dev --plugins echo-demo --scope project:42
+```
+
+Choose **demo.echo** in the local panel and run this request.
+
+```json
+{"message":"Hello sandbox"}
+```
+
+The fixture returns `{"message":"Hello sandbox","projectID":"42"}`. The example project ID is fixed in the fixture. The installed runtime relies on the host's signed project context. Keep the message at or below 200 characters.
+
+## Exercise note controls
+
+1. Run **notes.create** with `{"name":"Deployment notes"}` and copy the returned `resource.id`.
+2. Run **notes.view** with that ID in `resource_id`. The response describes a status block, a reveal control and a delete action.
+3. Invoke **notes.secret** only after an explicit user action. The returned value is synthetic. Keep reveal results out of logs and analytics.
+4. Run **notes.delete** with the same ID. A later view of that ID should report a missing resource.
+
+Use **read-only** to check how your interface handles a rejected create or delete. A reset discards the fixture notes.
+
+## Try the installed example
+
+Have the operator approve the matching release and enable its demo actions in a disposable project. No external provider account is required. Treat the demo notes as temporary data. This example does not provide durable note storage.
+
+The panel calls local actions. The [generated SDK guide](/api-reference/plugin-sdks) explains how those differ from service RPCs.
+
+[Echo Demo source](https://github.com/cloud-plugin/echo-demo)

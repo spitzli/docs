@@ -1,0 +1,178 @@
+---
+title: "Spitzli CLI for plugin development"
+sidebarTitle: "Plugin CLI"
+description: "Create an independent SvelteKit plugin, start the local sandbox and test clients or native Rust extensions."
+---
+
+The Rust CLI includes a versioned plugin development kit. Use a CLI build
+that lists `plugin`, `sandbox`, `ui`, `sdk` and `doctor` in
+`spitzli --help`. These local commands work without signing in to Cloud.
+You can build a standalone page without checking out Core.
+
+## Check the environment
+
+```bash
+spitzli doctor
+```
+
+Use a Unix environment with Bun 1.4.3. The first run outside
+the Cloud checkout unpacks the matching tools in your private cache and
+installs locked dependencies. Allow package downloads for the initial
+setup. SvelteKit builds and runs on Bun. Use Node.js only when working on
+a Node client or running tools that explicitly require it.
+
+## Create and test a standalone page
+
+```bash
+spitzli plugin create weather-card
+cd weather-card
+spitzli plugin dev
+```
+
+Open the printed UI URL. Check one item, then change its label in
+`src/routes/+page.svelte`. The component reloads without discarding the
+checked state. The development preview uses synthetic project 42. A live
+project supplies its own authorized context through the frame bridge.
+
+Edit `plugin.json` to set the ID, contribution ID, title and release
+version. Press Ctrl+C to stop the foreground preview, then run
+
+```bash
+spitzli plugin test
+spitzli plugin build
+spitzli plugin validate
+```
+
+The build produces a self-contained `dist/index.html` and a matching
+`dist/manifest.json`. Validation checks the current artifact with the
+Console loader. Rebuild whenever the source changes. Keep both files
+together for review. These commands do not upload or install a release.
+
+## Manage a background sandbox
+
+```bash
+spitzli sandbox start --all
+spitzli sandbox status --plugin hetzner
+spitzli sandbox reset --plugin hetzner --scenario empty
+spitzli sandbox status --plugin hetzner --output json
+spitzli sandbox stop
+```
+
+| Command | Behavior |
+| --- | --- |
+| `spitzli sandbox start` | Start the default Hetzner simulation on loopback. |
+| `spitzli sandbox start --plugins billing,stripe` | Start one group with a shared scenario, ledger and reset. |
+| `spitzli sandbox start --all` | Start independent plugin groups with separate RPC addresses. |
+| `spitzli sandbox status --plugin stripe` | Display the selected group's current scenario and local addresses. |
+| `spitzli sandbox reset` | Discard all groups' fixture changes. Add `--plugin ID` to target one group. |
+| `spitzli sandbox stop` | Stop the background instance controlled by this CLI. |
+
+Use `--port 4401` for a fixed Connect port. Omit it for an available port.
+Add `--ui --ui-port 5173` for the integrated SvelteKit preview. Use
+`--watch --origin http://localhost:5173` instead when running an external
+frontend at that origin. See [the scenario guide](/developers/plugin-sandbox)
+for failure states and the difference between Connect and native gRPC.
+
+A private Unix socket identifies the running instance. Set
+`SPITZLI_DEV_HOME` to a separate short directory accessible only to you
+when working on two independent environments. Foreground sessions use
+Ctrl+C. Stopping a background sandbox leaves those sessions running.
+
+## Troubleshoot a local 403
+
+Run `spitzli sandbox status` and open the exact workbench URL printed by
+the CLI. Keep the host as `127.0.0.1` and use the reported port. An older
+background process can keep serving an earlier build after an upgrade.
+
+To restart that process with the current CLI, save any fixture data you
+need first. Restarting clears the in-memory state.
+
+```bash
+spitzli sandbox stop
+spitzli sandbox start --all --ui --port 4401 --ui-port 5173
+```
+
+The HTTP workbench ignores cookies from other loopback applications.
+Leave out Authorization headers. For a separate frontend, use the exact
+origin configured with `--origin`. Open the workbench directly for local
+actions and scenario resets.
+
+## Try a generated SDK
+
+```bash
+spitzli ui dev
+```
+
+This starts the workbench and an interactive VM example. To start a separate
+editable preview for one contract, use another terminal.
+
+```bash
+spitzli ui lab stripe
+```
+
+Edit the printed fixture file and its sibling `Preview.svelte`. Changes
+trigger a handler rebuild or Svelte hot reload. The command keeps edits on
+reopen. The lab is a scratch directory inside the active development kit.
+Copy work you want to keep into your project before upgrading the CLI.
+
+## Generate and update bindings
+
+From a standalone UI plugin directory, synchronize the UI library and add
+SDKs for local development.
+
+```bash
+spitzli sdk update --plugins hetzner,stripe
+```
+
+The CLI installs the bundled versions using local file dependencies.
+See [plugin SDKs](/api-reference/plugin-sdks) for the corresponding
+browser and Node imports. Provider secrets belong on an authorized server.
+
+For a separate project with `buf.yaml` and Protobuf files in `proto/`,
+run either command below.
+
+```bash
+spitzli sdk generate
+spitzli sdk generate --watch
+```
+
+The CLI writes Protobuf-ES bindings under `.spitzli/generated/`.
+In the Rust extension template it also refreshes the descriptor. In a
+Cloud workspace, generation checks and updates existing plugin SDK outputs.
+Use the [development guide](/developers/local-development) for a new
+package layout or a change to pinned inputs.
+
+## Start a Rust provider
+
+Use Git, rustup, Cargo and access to the template's pinned Buf dependencies.
+Run from a parent directory where `weather-status` does not yet exist.
+
+```bash
+spitzli plugin create weather-status --kind extension --namespace acme.weather.v1
+cd weather-status
+spitzli plugin test
+spitzli plugin validate
+spitzli plugin dev --native
+```
+
+The CLI checks the template's pinned descriptor and runs the provider on
+loopback. Choose **Read** and send the following local request.
+
+```json
+{"settings":{"message":"Local CLI","showProject":true}}
+```
+
+Expect a notice with the text `Local CLI` and the project string `42`.
+This preview tests a real provider with a fixed synthetic project. For a
+complete grant, denial and configuration test, use
+[Create a plugin](/developers/create-a-plugin#4-check-the-complete-flow).
+
+Outside a Rust extension, `--native` selects the optional [Hetzner VM
+simulator](/developers/plugin-sandbox#exercise-the-native-hetzner-provider).
+Use `spitzli plugin dev --native-source /path/to/cloud-plugin-hetzner`
+for a trusted local provider checkout.
+
+<Warning>
+The CLI runs local build scripts, fixtures and provider code. Review sources
+before running them. Use synthetic data and keep the workbench on loopback.
+</Warning>

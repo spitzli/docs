@@ -1,47 +1,90 @@
 ---
-title: "Plugin catalog"
-description: "Find Greenfield provider source, reusable examples, and earlier plugin exports."
+title: "Official plugins"
+sidebarTitle: "Plugin catalog"
+description: "Choose an infrastructure provider, integration or example and try it with synthetic data before connecting a service."
 ---
 
-The [Cloud Plugin organization](https://github.com/cloud-plugin) hosts provider
-source, SDK snapshots and examples. The checked source revisions below are
-build and compatibility evidence for local development. Hosted availability
-depends on the Core deployment, the exact approved plugin and its grants.
+Each guide describes the plugin's purpose, what to configure, a request to
+try and what to check when it fails. Availability depends on the installation
+and your permissions. A catalog entry does not enable a service.
 
-## Greenfield sources
+<Columns cols={2}>
+  <Card title="Try a plugin locally" icon="terminal" href="/developers/plugin-sandbox">Run a sample request, change the scenario and inspect the response without provider credentials.</Card>
+  <Card title="Create a plugin" icon="code" href="/developers/create-a-plugin">Generate a project tool, test its provider and check access through Core.</Card>
+</Columns>
 
-| Repository | Checked source and scope |
+With the [Spitzli CLI](/developers/cli) installed, use `spitzli sandbox start --all`.
+The plugin guides also include commands for working directly from the Cloud checkout.
+
+## Deploy applications
+
+| Plugin | Use it to |
 | --- | --- |
-| [App Domains](https://github.com/cloud-plugin/app-domains/tree/e1440360cf848560ad17423589b496000fce4642) | The distribution builder fetches this exact repository revision. Its crate uses the Core domain and storage interfaces in the composed build. |
-| [BuildKit](https://github.com/cloud-plugin/buildkit/tree/1b740ffb64) | The standalone builder passes a locked Rust build check. |
-| [Docker](https://github.com/cloud-plugin/docker/tree/cf3e44fad2) | The standalone container provider passes a locked Rust build check. |
-| [Kubernetes](https://github.com/cloud-plugin/kubernetes/tree/9b7a1e809e) | The standalone container provider passes a locked Rust build check. |
-| [RabbitMQ](https://github.com/cloud-plugin/rabbitmq/tree/4b7b98be9f) | The queue provider passes a locked Rust build check. |
-| [Zitadel](https://github.com/cloud-plugin/zitadel/tree/469f6efd38) | The identity provider passes a locked Rust build check. Its hosted profile requires its own scopes and staging acceptance. |
-| [Project Status](https://github.com/cloud-plugin/project-status/tree/91f0933506) | The example builds and its descriptor is accepted by Core's validator. |
-| [Template](https://github.com/cloud-plugin/template/tree/7bf0eb0eb3) | Includes the scaffolder and a descriptor that Core accepts. Start here for a new Greenfield extension. |
-| [Provider SDK](https://github.com/cloud-plugin/sdk/tree/11ebc7cd37) | The standalone snapshot builds. The [Core source](https://github.com/spitzli/cloud/tree/feat/refactor/crates/provider) is the authoring source for newer provider capabilities such as durable plugin jobs. |
-| [UI library](https://github.com/cloud-plugin/ui/tree/38f88f0a58) | The standalone browser library tests pass. The [Core UI package](https://github.com/spitzli/cloud/tree/feat/refactor/packages/ui) is the source for newer Svelte components. |
-| [Release Checklist](https://github.com/cloud-plugin/release-checklist/tree/42a739203c) | The standalone browser example builds with its frozen lockfile. Core includes the newer Svelte starter. |
+| [Hosting](/plugins/hosting) | Manage an application, its deployment and runtime settings. |
+| [Docker](/plugins/docker) | Reconcile containers and inspect runtime logs on a Docker host. |
+| [Kubernetes](/plugins/kubernetes) | Run workloads on a cluster and reconcile domain routes. |
+| [Dedicated VM](/plugins/dedicated-vm) | Follow the lifecycle of an isolated VM-backed instance. |
+| [Hetzner](/plugins/hetzner) | Select VM profiles, manage servers and configure [Hetzner DNS](/plugins/hetzner#hetzner-dns). |
+| [LUMASERV Compute](/plugins/lumaserv-compute) | Inspect existing servers and open their management panel. |
 
-These sources carry Apache-2.0 licenses. App Domains also links Core crates
-licensed AGPL-3.0-only in combined builds. See the [Core license map](https://github.com/spitzli/cloud/blob/feat/refactor/LICENSING.md).
+## Connect code and domains
 
-## Earlier plugin exports
+| Plugin | Use it to |
+| --- | --- |
+| [GitHub Repository](/plugins/github-repository) | Resolve a repository reference and obtain a source archive. |
+| [BuildKit](/plugins/buildkit) | Build a container image from a specific commit. |
+| [App Domains](/plugins/app-domains) | Claim a hostname, verify ownership and follow routing status. |
+| [Cloudflare](/plugins/cloudflare) | Manage DNS records or use the separate [R2 bucket provider](/plugins/cloudflare#r2). |
 
-The earlier public exports build against the previous plugin SDK. Porting
-any of them to Greenfield requires an explicit contract and end-to-end
-qualification for its upstream service.
+## Store and protect data
 
-- The earlier native host protocol is used by [Archives](https://github.com/cloud-plugin/archives),
-  [Echo Demo](https://github.com/cloud-plugin/echo-demo),
-  [Hosting](https://github.com/cloud-plugin/hosting),
-  [LUMASERV Compute](https://github.com/cloud-plugin/lumaserv-compute),
-  [Mail](https://github.com/cloud-plugin/mail), [Neon](https://github.com/cloud-plugin/neon),
-  [Object Storage](https://github.com/cloud-plugin/object-storage) and
-  [PostgreSQL](https://github.com/cloud-plugin/postgres).
-- Separate earlier OCI protocols are used by [GitHub Repository](https://github.com/cloud-plugin/github-repository)
-  and [Mail Relay](https://github.com/cloud-plugin/mail-relay).
+| Plugin | Use it to |
+| --- | --- |
+| [Neon](/plugins/neon) | Discover and attach an existing database branch. |
+| [PostgreSQL](/plugins/postgres) | Manage database instances and access. |
+| [Object Storage](/plugins/object-storage) | Configure buckets, versions, lifecycle rules and transfers. |
+| [Protected Archives](/plugins/archives) | Generate temporary exports and check their expiry. |
+| [RabbitMQ](/plugins/rabbitmq) | Publish application events and track broker confirmation. |
 
-These exports carry AGPL-3.0 license files. For installation, configuration
-and transport details for the current host, see [Build an extension](/developers/plugins).
+## Manage identity and subscriptions
+
+| Plugin | Use it to |
+| --- | --- |
+| [ZITADEL](/plugins/zitadel) | Inspect directory data and manage sign-in policies. |
+| [Billing](/plugins/billing) | Manage accounts, offers, subscriptions, usage and invoices. |
+| [Stripe](/plugins/stripe) | Test products, checkout and payment reconciliation. |
+
+## Work with content and messages
+
+| Plugin | Use it to |
+| --- | --- |
+| [Managed CMS](/plugins/managed-cms) | Review a site and try a draft edit in an authorized preview. |
+| [Mail](/plugins/mail) | Manage mail domains, mailboxes and message status. |
+| [Mail Relay](/plugins/mail-relay) | Submit outbound mail through a configured relay. |
+| [Discord](/plugins/discord) | Test a project notice in an authorized preview. |
+
+## Learn from examples
+
+| Example | What it demonstrates |
+| --- | --- |
+| [Project Status](/plugins/project-status) | An authorized project read with a typed result. |
+| [Echo Demo](/plugins/echo-demo) | Local actions, state changes and input validation. |
+| [Release Checklist](/plugins/release-checklist) | A project page that works without a backend service. |
+
+## Understand the interfaces
+
+A repository can provide several services. The sandbox lists Hetzner DNS and
+R2 under **Additional providers**. **Other contracts** lists generated
+interfaces without a corresponding standalone plugin in this directory.
+
+Older native plugins can appear with an action simulator and a separate
+provider SDK. Test the interface your host actually uses. An SDK name alone
+does not establish wire compatibility with an earlier plugin export.
+See the [SDK service index](/api-reference/plugin-contracts) for package names.
+
+The [template](https://github.com/cloud-plugin/template),
+[Rust provider interfaces](https://github.com/cloud-plugin/sdk) and
+[UI library](https://github.com/cloud-plugin/ui) are authoring resources.
+The [plugin organization](https://github.com/cloud-plugin) hosts public
+source repositories. Restricted integrations require access from your
+installation operator.

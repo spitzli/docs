@@ -1,0 +1,37 @@
+---
+title: "Billing"
+description: "Preview a metered price, track invoice state and understand how subscription grants affect project access."
+---
+
+Billing keeps the ledger for accounts, tariff revisions, subscriptions, usage, credits and invoices. You can run it on its own for internal invoicing. Add a payment adapter such as [Stripe](/plugins/stripe) when a tariff needs external checkout.
+
+## Preview a quote locally
+
+From the Cloud checkout, start the [plugin sandbox](/developers/plugin-sandbox).
+
+```bash
+bun run plugin:dev --plugins billing --scenario populated
+```
+
+Choose **Billing.Quote** in **Operation**, paste the following JSON into **Request** and select **Run request**.
+
+```json
+{
+  "tariff": { "offer": "standard", "revision": 1 },
+  "usage": { "metrics": { "storage": [3, 7] } }
+}
+```
+
+The example tariff charges 1,200 euro cents plus two cents per unit. Expect `result.total` to equal `1220`. Run **Billing.Snapshot** with `{}` to verify the ledger revision is still 1. A quote creates no invoice.
+
+The workbench handles the UTF-8 JSON bytes in the generated request and response. The fixture uses 30-day periods and supports a subset of pricing rules. Use the Rust service to verify calendar boundaries, discounts and tiered pricing.
+
+## Connect a deployment
+
+1. Give the service a dedicated PostgreSQL database and application role per installation. Apply the repository's billing migration and mount connection details privately.
+2. Approve the required billing actions. Register the account against its intended resource scope and currency.
+3. Publish a tariff revision, then subscribe the account to that exact revision. For resource limits, grant the subscription access to the matching scope and offer.
+
+On a revision conflict, fetch the current snapshot before editing again. Configuration writes replace the complete settings object. Keep the same operation ID and payload when retrying a write whose result is unknown.
+
+[Billing source](https://github.com/cloud-plugin/billing) · [Plugin SDKs](/api-reference/plugin-sdks)

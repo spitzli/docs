@@ -4,7 +4,7 @@ sidebarTitle: "Documentation"
 description: "Update guides and API contracts from the Greenfield Cloud implementation."
 ---
 
-Edit the relevant page in [spitzli/docs](https://github.com/spitzli/docs). This repository contains the public Mintlify site. Use the [Greenfield Cloud source](https://github.com/spitzli/cloud/tree/feat/refactor) and its acceptance evidence. Label deployment qualification and prototypes explicitly.
+Edit the relevant page in [spitzli/docs](https://github.com/spitzli/docs). This repository contains the public Mintlify site. Use the [Greenfield Cloud source](https://github.com/spitzli/cloud/tree/main) and its acceptance evidence. Label deployment qualification and prototypes explicitly.
 
 For API updates, generate the contracts in the Cloud checkout and run the [reference importer](https://github.com/spitzli/docs#refresh-generated-contracts) against the reviewed revision. Keep internal service endpoints, operational handovers and credentials out of the public tree.
 
@@ -16,3 +16,18 @@ npx --yes mint@4.3.147 broken-links --check-anchors --check-redirects
 ```
 
 Preview with `npx --yes mint@4.3.147 dev --no-open`. After publication, verify the live routes and generated reference.
+
+## Maintain the plugin guides
+
+Keep one task-oriented guide for each official plugin in the **Plugins**
+tab. Describe the enabled interface, give a synthetic example with an
+expected result, and explain which steps change live resources. A guide
+for a restricted integration should describe what an authorized user can
+do without publishing internal source links or credentials.
+
+The [SDK service index](/api-reference/plugin-contracts) comes from generated
+service descriptors and the local fixture registry. After changing a service,
+refresh the index and verify that the plugin still has a catalog entry and
+a navigation link. Validate public API downloads separately from local
+simulators. See the [documentation repository](https://github.com/spitzli/docs)
+for the import and verification commands.

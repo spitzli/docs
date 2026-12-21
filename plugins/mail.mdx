@@ -1,0 +1,38 @@
+---
+title: "Mail"
+description: "Test a project outbox and understand how outgoing submissions, relay connections and incoming mailboxes fit together."
+---
+
+Mail manages project domains, relay connections and mailboxes. The outbox records outgoing submissions so a client can check their status after the initial request.
+
+## Inspect a queued message locally
+
+Run the [plugin sandbox](/developers/plugin-sandbox) from your Cloud checkout.
+
+```bash
+bun run plugin:dev --plugins mail --scenario populated
+```
+
+In **Operation**, select the standalone action **mail.send**. Submit this example with **Run request**.
+
+```json
+{
+  "resource_id": "00000000-0000-4000-8000-000000000001",
+  "from": "demo",
+  "to": "demo@example.invalid",
+  "subject": "Deployment complete",
+  "text": "The example site is ready."
+}
+```
+
+The fixture returns a new string ID, a recipient count of one and status `queued`. Use the same `resource_id` and the returned `id` in **mail.status**. The populated outbox already contains message `1`. The simulator only accepts recipients under `example.invalid` and never sends email.
+
+## Configure an installation
+
+1. Approve the Mail runtime and grant access to the project. Set up and verify the sending domain.
+2. Bind an approved outgoing relay for the customer. Keep relay credentials in the private connection. See [Mail Relay](/plugins/mail-relay) for the worker integration.
+3. For reception, explicitly activate incoming mail for the customer and configure the mailbox. Outgoing-only projects need no incoming server.
+
+A queued receipt confirms that Mail accepted the submission. Check its history before retrying an uncertain delivery to avoid duplicates. Deactivating incoming mail retains storage. Public reception and routing require separate verification in the deployment.
+
+[Mail source](https://github.com/cloud-plugin/mail) · [Plugin SDKs](/api-reference/plugin-sdks)
