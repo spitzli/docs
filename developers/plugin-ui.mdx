@@ -3,8 +3,9 @@ title: "Build a plugin UI"
 description: "Use typed settings, a project page or a trusted host context, and test the interface with a local Connect handler."
 ---
 
-To start with editable code, run `bun run plugin:lab stripe` in the Cloud
-checkout. [Develop with live updates](/developers/plugin-sandbox#develop-with-live-updates)
+Start with `spitzli ui lab stripe` for a typed local example, or use
+`spitzli plugin create my-plugin` for an independent project. The
+[CLI guide](/developers/cli) covers both workflows. [Develop with live updates](/developers/plugin-sandbox#develop-with-live-updates)
 walks through the Svelte component and its matching fixture.
 
 Choose how your UI runs before writing a client. A project page receives a
@@ -30,8 +31,8 @@ bun examples/ui-only-plugin/build.ts target/my-checklist
 Open `target/my-checklist/manifest.json`. Check the page ID, project
 contribution and digest against the generated HTML. To create your own
 page, copy the example to a new directory, give the package and plugin
-unique names and change the contribution in `build.ts`. Edit the Svelte
-component and its import in `page.ts`. Rebuild after every change.
+unique names and change the contribution in `plugin.json`. Edit the SvelteKit
+route in `src/routes/+page.svelte`. Rebuild after every change.
 
 The Console approves the release and project list, then mounts the pinned
 page on a separate origin. The `connectPlugin` callback receives

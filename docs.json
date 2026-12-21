@@ -125,6 +125,7 @@
           {
             "group": "Build plugins",
             "pages": [
+              "developers/cli",
               "developers/create-a-plugin",
               "developers/plugin-sandbox",
               "developers/plugin-ui",

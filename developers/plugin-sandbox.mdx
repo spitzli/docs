@@ -4,14 +4,18 @@ sidebarTitle: "Plugin sandbox"
 description: "Try a local request, change scenarios and connect your own UI to synthetic provider data."
 ---
 
-The sandbox lets you build UI states without provider accounts. Start with
-a Cloud source checkout that contains `packages/sandbox`. These commands
-use the workspace copies of the SDKs. You can try the plugin workbench without
-Docker or a running Cloud installation.
+The sandbox lets you build UI states without provider accounts.
+With the [Spitzli CLI](/developers/cli), run `spitzli sandbox start --all`
+and use the printed address. For the workbench and SvelteKit preview in
+one foreground session run `spitzli ui dev`. Neither requires Docker or
+a running Cloud installation.
+
+The commands below are the equivalent source workflows for contributors
+working in the Cloud repository.
 
 ## Run a first request
 
-Install Node.js 24 and Bun 1.4.3. From the root of the Cloud checkout run
+Install Bun 1.4.3. From the root of the Cloud checkout run
 
 ```bash
 bun install --frozen-lockfile --ignore-scripts
