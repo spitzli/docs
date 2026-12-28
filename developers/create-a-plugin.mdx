@@ -8,12 +8,6 @@ configured notice. At the end you can change the notice and verify that an
 authorized project receives it. The example uses synthetic data and does
 not connect to a billing provider.
 
-<Tip>
-Already have the CLI? Run `spitzli plugin create invoice-status --kind extension --namespace acme.invoices.v1`.
-Step 3 explains the manifest. Step 4 uses the Cloud checkout and variables from steps 1 and 2. For a UI-only plugin, use the
-[standalone SvelteKit walkthrough](/developers/cli#create-and-test-a-standalone-page).
-</Tip>
-
 ## Choose a plugin type
 
 | Goal | Start here |
@@ -23,44 +17,28 @@ Step 3 explains the manifest. Step 4 uses the Cloud checkout and variables from 
 | Implement infrastructure operations for Core | Choose a [provider contract](/api-reference/plugin-contracts) and implement it behind the host. |
 | Develop a frontend before the backend exists | [Create a local handler](/developers/plugin-ui#mock-a-service) for a generated RPC. |
 
-## 1. Prepare the checkout
+## 1. Install the CLI
 
-Use a Cloud checkout that contains `tools/plugin-dev.ts` and the
-[local toolchain](/developers/local-development). You need Git, Rust via
-rustup, Node.js 24, Bun, `just` and Docker. The template invokes Buf to
-resolve its locked Cloud schema. Run these commands from the **Cloud
-repository root** in one shell. Use a new directory for the generated plugin.
-
-```bash
-export CLOUD_ROOT="$PWD"
-bun install --frozen-lockfile --ignore-scripts
-export PATH="$CLOUD_ROOT/node_modules/.bin:$PATH"
-buf --version
-
-export WORK="$(mktemp -d)"
-git clone https://github.com/cloud-plugin/template.git "$WORK/template"
-cd "$WORK/template"
-git checkout --detach dacfcf9d89eef29778ced5f622c6ca0afdc9d476
-```
-
-This revision of the [plugin template](https://github.com/cloud-plugin/template)
-pins Rust 1.98.1. Install that toolchain with rustup if it is missing. Return
-to the Cloud checkout for Core commands so rustup selects its own toolchain.
+[Install the Spitzli CLI](/developers/cli#install-the-cli), Bun 1.4.3 and
+Rust via rustup. The CLI bundles the template and sets up Buf on first use.
+Allow access to the package and schema registries. Only the optional Core
+integration test in step 4 needs a Cloud checkout and Docker.
 
 ## 2. Generate the provider
 
 ```bash
-cargo run --locked -p cloud-plugin -- new ../invoice-status \
-  --name "Invoice status" --namespace acme.invoices.v1 --version 0.1.0
-cd ../invoice-status
-cargo test --locked
-cargo run --locked -p cloud-plugin -- descriptor --check
-cargo build --locked -p invoice-status-provider
+spitzli plugin create invoice-status --namespace acme.invoices.v1
+cd invoice-status
+spitzli plugin test
 ```
 
-The scaffolder refuses to overwrite a populated directory. It creates a new
-project with its own `Cargo.lock`, a provider, a CLI and a descriptor. Open
-`manifest.yml` and compare the following generated values.
+A namespace selects a Rust extension. The CLI derives **Invoice status**
+from the folder name and starts at version `0.1.0`. Use `--name` or
+`--version` to override the defaults. The destination must be new.
+
+The project has its own `Cargo.lock`, provider, descriptor and manual
+release workflow. Run `spitzli plugin dev` to try the read locally with
+synthetic data. Open `manifest.yml` and compare the following values.
 
 | Field | Expected value |
 | --- | --- |
@@ -88,23 +66,24 @@ If you edit the schema, regenerate the descriptor and manifest digest in the
 plugin directory, then rebuild the provider.
 
 ```bash
-cargo run --locked -p cloud-plugin -- descriptor
-cargo run --locked -p cloud-plugin -- descriptor --check
-cargo build --locked -p invoice-status-provider
+spitzli plugin descriptor
+spitzli plugin descriptor --check
+spitzli plugin build
 ```
 
 ## 4. Check the complete flow
 
-Return to the Cloud checkout. The following test starts a disposable environment,
-including PostgreSQL, and runs the provider executable you just built.
+For this optional test, use a [Cloud development checkout](/developers/local-development)
+with Docker. Start in the generated plugin directory. The test starts
+disposable PostgreSQL and runs the release build from step 3.
 
 ```bash
-cd "$CLOUD_ROOT"
-export PLUGIN="$WORK/invoice-status"
+export PLUGIN="$PWD"
+cd /path/to/cloud
 just plugin-sources
 cargo build --locked -p server
 target/debug/server validate-extension "$PLUGIN/manifest.yml" "$PLUGIN/descriptor.bin"
-just test-plugin "$PLUGIN" "$PLUGIN/target/debug/invoice-status-provider"
+just test-plugin "$PLUGIN" "$PLUGIN/target/release/invoice-status-provider"
 ```
 
 Validation should report the generated RPC and its permission. The integration

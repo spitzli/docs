@@ -4,10 +4,37 @@ sidebarTitle: "Plugin CLI"
 description: "Create an independent SvelteKit plugin, start the local sandbox and test clients or native Rust extensions."
 ---
 
-The Rust CLI includes a versioned plugin development kit. Use a CLI build
-that lists `plugin`, `sandbox`, `ui`, `sdk` and `doctor` in
-`spitzli --help`. These local commands work without signing in to Cloud.
-You can build a standalone page without checking out Core.
+Use `spitzli` for both UI plugins and Rust extensions. The CLI includes
+a versioned development kit. Local commands work without signing in or
+cloning Cloud.
+
+## Install the CLI
+
+For the **v0.1.0** Linux release (x86-64 or ARM64 with glibc), copy this
+command once the [release assets](https://github.com/spitzli/cloud/releases/tag/v0.1.0)
+are available.
+
+```bash
+curl -fsSL https://github.com/spitzli/cloud/releases/download/v0.1.0/install.sh | sh
+```
+
+The installer checks the archive against the release's `SHA256SUMS` and
+writes `spitzli` to `~/.local/bin`. If needed, add that directory with
+`export PATH="$HOME/.local/bin:$PATH"`. Set `SPITZLI_INSTALL_DIR` to pick
+another destination. Run `spitzli --version` to check your installation.
+
+To run the same binary via npm without installing it on your PATH, use
+the launcher from the GitHub release. Replace `--version` with any CLI
+arguments. The first run downloads and verifies the binary and caches it
+for that version.
+
+```bash
+npx --yes --package=https://github.com/spitzli/cloud/releases/download/v0.1.0/spitzli-cli-0.1.0.tgz spitzli --version
+```
+
+Registry publication is separate. Once version 0.1.0 is published to the
+respective registry, use `cargo install --locked spitzli-cli --version 0.1.0`
+or `npx --yes @spitzli/cli@0.1.0 --version`.
 
 ## Check the environment
 
@@ -150,16 +177,21 @@ package layout or a change to pinned inputs.
 
 ## Start a Rust provider
 
-Use Git, rustup, Cargo and access to the template's pinned Buf dependencies.
+Use rustup, Cargo and access to the template's pinned Buf dependencies.
 Run from a parent directory where `weather-status` does not yet exist.
 
 ```bash
-spitzli plugin create weather-status --kind extension --namespace acme.weather.v1
+spitzli plugin create weather-status --namespace acme.weather.v1
 cd weather-status
 spitzli plugin test
 spitzli plugin validate
 spitzli plugin dev --native
 ```
+
+A namespace selects a Rust extension. Use `--kind extension` to generate
+an example namespace or `--kind ui` for a SvelteKit page. After editing
+the schema, run `spitzli plugin descriptor` to refresh the digest or
+`spitzli plugin descriptor --check` to verify it without changes.
 
 The CLI checks the template's pinned descriptor and runs the provider on
 loopback. Choose **Read** and send the following local request.
