@@ -48,6 +48,12 @@ The build produces a self-contained `dist/index.html` and a matching
 Console loader. Rebuild whenever the source changes. Keep both files
 together for review. These commands do not upload or install a release.
 
+For a working example, follow the
+[Backup Planner walkthrough](https://github.com/spitzli/cloud/tree/main/examples/backup-planner).
+It uses the shared `@spitzli/ui` controls and project bridge to estimate
+backup storage. It never schedules a backup. Both the UI scaffold and
+the Rust extension template include a [manual release workflow](/developers/plugin-releases).
+
 ## Manage a background sandbox
 
 ```bash
@@ -171,6 +177,32 @@ Outside a Rust extension, `--native` selects the optional [Hetzner VM
 simulator](/developers/plugin-sandbox#exercise-the-native-hetzner-provider).
 Use `spitzli plugin dev --native-source /path/to/cloud-plugin-hetzner`
 for a trusted local provider checkout.
+
+## Call an installed plugin
+
+A project extension can declare one read command in `cli.command`.
+From the approved release directory, use your normal Cloud account
+and a project where you have permission to call the extension.
+
+```bash
+spitzli extension-read acme.weather.v1 read --project "$PROJECT_ID"
+```
+
+This checks `manifest.yml` and `descriptor.bin` against the requested
+namespace and command. Core matches the release and checks access.
+
+Operators can use `spitzli addon list` and `spitzli addon describe ID` to
+discover approved installations, granted actions and their input schemas.
+`spitzli addon run ID ACTION --input request.json` calls a granted action.
+Writes also require the current revision, a unique operation ID and explicit
+confirmation. Lifecycle changes use `addon manage` with fresh MFA proof.
+
+The standalone Stripe test plugin has its own private protocol.
+`spitzli addon stripe` discovers its supported actions on the plugin host.
+Use `spitzli addon stripe status` for a read-only check. This requires
+separate operator access. A generated SDK does not expose a CLI command by
+itself. See the [CLI guide](https://github.com/spitzli/cloud/blob/main/apps/cli/README.md)
+for configuration and limits.
 
 <Warning>
 The CLI runs local build scripts, fixtures and provider code. Review sources

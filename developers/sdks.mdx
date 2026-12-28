@@ -54,6 +54,30 @@ For a new mutation, send a unique `idempotency-key` header and reuse it with
 the same input after a lost response. Persist the last consumed event cursor
 before resuming a watch.
 
+## Read all pages
+
+For file areas, files, IAM groups and policy projects, pass a page size
+from 1 through 50. The default is 50. Keep IDs and cursors as strings.
+The existing positional cursor still works. Stop when the server omits
+`nextCursor`, even if the last page is full.
+
+```ts
+import { storageClient } from "@spitzli/cloud";
+
+const storage = storageClient(coreOrigin, { accessToken: getProductAccessToken });
+let after: string | undefined;
+do {
+  const page = await storage.listAreas(workspaceId, { pageSize: 20, after });
+  for (const area of page.items) console.log(area.id, area.name);
+  after = page.nextCursor;
+} while (after);
+```
+
+For app listing, pass `pageSize` and `after` alongside `project`.
+The REST list of MCP delegations keeps its array response. Read the
+`x-next-cursor` response header and send its value as `after` for the
+next page. Start a new traversal when changing scope.
+
 ## Use native gRPC from Node.js
 
 Set `grpcTarget` to the host and port of your installation's TLS-enabled

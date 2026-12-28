@@ -40,7 +40,7 @@ buf --version
 export WORK="$(mktemp -d)"
 git clone https://github.com/cloud-plugin/template.git "$WORK/template"
 cd "$WORK/template"
-git checkout --detach 7bf0eb0eb3a6408ac9773b45dd5cbc7d68f2d3b2
+git checkout --detach dacfcf9d89eef29778ced5f622c6ca0afdc9d476
 ```
 
 This revision of the [plugin template](https://github.com/cloud-plugin/template)
@@ -66,6 +66,7 @@ project with its own `Cargo.lock`, a provider, a CLI and a descriptor. Open
 | --- | --- |
 | Namespace | `acme.invoices.v1` |
 | RPC | `/acme.invoices.v1.Plugin/Read` |
+| CLI command | `read` |
 | Permission | `acme.invoices.v1.invoice_status.read` |
 | REST binding | `/v1/projects/{project_id}/extensions/acme.invoices.v1/invoice_status` |
 | WebSocket operation | `acme.invoices.v1.invoice_status` |

@@ -19,11 +19,13 @@ wire contract unchanged.
 
 1. Compare the new manifest and Protobuf with the approved revision. Check
    compatibility, required permissions, settings and the rollback path.
-2. Run the plugin's locked build and integration tests. If the repository
-   uses release-please, review its proposed version and changelog. Confirm
-   the same version appears in each manifest and local Cargo package.
-3. Build the release using that repository's approved workflow. Review the
-   tag and artifact digests. A source tag alone provides no evidence of an
+2. Run the locked build and integration tests. In Actions, run **Semantic
+   plugin release** on `main` with **publish** off. Native repositories
+   keep their own build workflows. Review the proposed version and changelog.
+3. Synchronize manifest, package and lockfile versions in a reviewed change.
+   Check them with `python3 -I .github/versions.py`. After merging, dispatch
+   the workflow on `main` with **publish** enabled and the version without
+   a leading `v`. Review the tag and artifact digests. A source tag alone provides no evidence of an
    accepted image, deployment or installation.
 4. For a contract change, update the Cloud source references, regenerate
    the affected clients and run the [SDK checks](/api-reference/plugin-sdks#build-and-check-the-packages).
@@ -32,6 +34,21 @@ wire contract unchanged.
 5. Test the new revision against an allowed project and a denied project.
    Check the previous release before retiring it. Keep the prior manifest,
    descriptor, settings revision and artifacts available for rollback.
+
+### How versions are selected
+
+The first stable plugin release uses the source version, normally `0.1.0`.
+After that, the semantic-release analyzer reads Conventional Commits since
+the last stable tag. A fix increments the patch version, a feature increments
+the minor version and a breaking change increments the major version. Review
+the generated changelog in the Actions summary. A branch or tag push never
+publishes a release.
+
+The CLI, Core SDKs and generated plugin SDKs use **Core release** in the
+Cloud repository. Run it manually on `main`. See the
+[Core release procedure](https://github.com/spitzli/cloud/blob/main/docs/release.md)
+for package verification and registry prerequisites. A GitHub release does
+not by itself make a plugin available in the [public catalog](https://plugins.spitzli.cloud).
 
 ### Rehearse locally
 

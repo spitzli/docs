@@ -26,7 +26,8 @@ const sources = artifacts.map(([path, destination]) => {
 const { paths } = JSON.parse(sources[0][1]);
 const routes = Object.keys(paths);
 const fileAreas = '/v1/account/workspaces/{workspace}/file-areas';
-const storageRoutes = new Set([
+const accountRoutes = new Set([
+  '/v1/account/mcp-delegations',
   fileAreas,
   `${fileAreas}/{area}`,
   `${fileAreas}/{area}/files`,
@@ -34,7 +35,7 @@ const storageRoutes = new Set([
   `${fileAreas}/{area}/files/{file}/content`,
 ]);
 if (!routes.length || routes.some(path => !/^\/v1\/projects\/\{project\}\/(apps|operations)(\/|$)/.test(path)
-    && !storageRoutes.has(path))) {
+    && !accountRoutes.has(path))) {
   throw new Error('The OpenAPI document contains paths outside the public Cloud contract');
 }
 for (const [destination, contents] of sources) {
